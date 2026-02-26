@@ -1,0 +1,82 @@
+[
+  {
+    "key": "sale_price_categories",
+    "url": "https://s.hesabate.com/define/3_12i.php?lang=0",
+    "ok": true,
+    "title": "حساباتي : فئات سعر البيع",
+    "forms": 0,
+    "inputs": 7,
+    "tables": 4,
+    "buttons": 4
+  },
+  {
+    "key": "inventory_settings",
+    "url": "https://s.hesabate.com/define/3_9_1i.php?lang=0",
+    "ok": true,
+    "title": "حساباتي : اعدادات المخزون",
+    "forms": 0,
+    "inputs": 183,
+    "tables": 39,
+    "buttons": 6
+  },
+  {
+    "key": "item_card",
+    "url": "https://s.hesabate.com/define/3_9_4i.php?lang=0",
+    "ok": true,
+    "title": "حساباتي : بطاقة الاصناف",
+    "forms": 1,
+    "inputs": 511,
+    "tables": 32,
+    "buttons": 6
+  },
+  {
+    "key": "stock_count_match",
+    "url": "https://s.hesabate.com/define/3_9_8i.php?lang=0",
+    "ok": true,
+    "title": "حساباتي : مطابقة الجرد",
+    "forms": 1,
+    "inputs": 40,
+    "tables": 6,
+    "buttons": 6
+  },
+  {
+    "key": "opening_stock_balances",
+    "url": "https://s.hesabate.com/define/3_9_5i.php?lang=0",
+    "ok": true,
+    "title": "حساباتي : أرصدة المخزون الابتدائية",
+    "forms": 1,
+    "inputs": 56,
+    "tables": 4,
+    "buttons": 4
+  },
+  {
+    "key": "adjust_zero_cost_prices",
+    "url": "https://s.hesabate.com/define/3_9_13i.php?lang=0",
+    "ok": true,
+    "title": "حساباتي : تعديل أسعار التكلفة للقيم صفر",
+    "forms": 1,
+    "inputs": 14,
+    "tables": 3,
+    "buttons": 6
+  },
+  {
+    "key": "adjust_sale_prices",
+    "url": "https://s.hesabate.com/define/3_9_6i.php?lang=0",
+    "ok": true,
+    "title": "حساباتي : تعديل أسعار البيع",
+    "forms": 1,
+    "inputs": 29,
+    "tables": 5,
+    "buttons": 6
+  },
+  {
+    "key": "sale_price_adjust_voucher",
+    "url": "https://s.hesabate.com/define/3_9_10i.php?lang=0",
+    "ok": true,
+    "title": "حساباتي : سند تعديل أسعار البيع",
+    "forms": 1,
+    "inputs": 42,
+    "tables": 4,
+    "buttons": 4
+  }
+]

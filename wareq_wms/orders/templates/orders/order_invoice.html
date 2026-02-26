@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'orders/orders.css' %}?v=1">
+{% endblock %}
+
+{% block content %}
+<div class="page-orders-invoice" style="background:#f8fafc;min-height:100vh;">
+    <div class="container my-5">
+        <div class="card shadow-sm" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;">
+            <div class="card-body p-5">
+                <!-- Header -->
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-start mb-4">
+                    <h2 class="fw-bold" style="color:#4f46e5;">
+                        <i class="bi bi-receipt"></i> Invoice #{{ order.id }}
+                    </h2>
+                    <span class="badge fs-6 px-3 py-2
+            {% if order.status == 'COMPLETED' %}" style="background:#d1fae5;color:#065f46;"
+            {% elif order.status == 'PENDING' %}" style="background:#fef3c7;color:#92400e;"
+            {% elif order.status == 'CANCELLED' %}" style="background:#fee2e2;color:#991b1b;"
+            {% else %}" style="background:#e2e8f0;color:#475569;"{% endif %}>
+                        {{ order.status }}
+                    </span>
+                </div>
+
+                <!-- Items -->
+                <div class="table-responsive">
+                    <table class="table table-bordered align-middle" style="border-color:#e2e8f0;">
+                        <thead>
+                            <tr style="border-bottom:2px solid #e2e8f0;">
+                                <th style="color:#4f46e5;">Item</th>
+                                <th style="color:#4f46e5;">Unit</th>
+                                <th class="text-center" style="color:#4f46e5;">Qty</th>
+                                <th class="text-center" style="color:#4f46e5;">Base Qty</th>
+                                <th class="text-end" style="color:#4f46e5;">Price</th>
+                                <th class="text-end" style="color:#4f46e5;">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for i in order.items.all %}
+                            <tr>
+                                <td>{{ i.item.name }}</td>
+                                <td>{{ i.unit.name|default:i.item.display_unit }}</td>
+                                <td class="text-center">{{ i.quantity }}</td>
+                                <td class="text-center">{{ i.quantity_in_base }}</td>
+                                <td class="text-end">${{ i.price|floatformat:2 }}</td>
+                                <td class="text-end">${{ i.total_price|floatformat:2 }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center text-muted">No items found.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Totals -->
+                <div class="d-flex justify-content-end mt-4">
+                    <div class="p-3 text-end" style="background:#f1f5f9;border:1px solid #e2e8f0;border-radius:8px;">
+                        <h5 class="fw-bold mb-1" style="color:#0f172a;">Grand Total</h5>
+                        <h3 class="fw-bold" style="color:#4f46e5;">${{ order.total_amount|floatformat:2 }}</h3>
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <div class="mt-5 text-center text-muted small">
+                    <p>Thank you for your business.</p>
+                    <a href="?format=pdf" class="btn btn-sm px-3" style="border:1px solid #4f46e5;color:#4f46e5;">
+                        <i class="bi bi-download"></i> Download PDF
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

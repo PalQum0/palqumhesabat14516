@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% load widget_tweaks %}
+{% block content %}
+<div class="auth-wrapper d-flex justify-content-center align-items-center py-5">
+    <div class="auth-card p-5 rounded-3 no-motion" style="max-width: 420px; width: 100%; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+
+        <!-- Title -->
+        <div class="text-center mb-4">
+            <h2 class="fw-bold" style="color:var(--primary);"><i class="bi bi-person-plus"></i> Register</h2>
+            <p class="text-muted">Create your account</p>
+        </div>
+
+        <!-- Messages -->
+        {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <!-- Form -->
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            <!-- Username -->
+            <div class="mb-3">
+                <label class="form-label fw-semibold">{{ form.username.label }}</label>
+                <div class="input-group">
+                    <span class="input-group-text" style="background:var(--primary); color:#fff; border-color:var(--primary);"><i class="bi bi-person"></i></span>
+                    {{ form.username|add_class:"form-control" }}
+                </div>
+                {% if form.username.errors %}
+                <div class="text-danger small mt-1">{{ form.username.errors|join:", " }}</div>
+                {% endif %}
+            </div>
+
+            <!-- Email -->
+            <div class="mb-3">
+                <label class="form-label fw-semibold">{{ form.email.label }}</label>
+                <div class="input-group">
+                    <span class="input-group-text" style="background:var(--primary); color:#fff; border-color:var(--primary);"><i class="bi bi-envelope"></i></span>
+                    {{ form.email|add_class:"form-control" }}
+                </div>
+                {% if form.email.errors %}
+                <div class="text-danger small mt-1">{{ form.email.errors|join:", " }}</div>
+                {% endif %}
+            </div>
+
+            <!-- Password -->
+            <div class="mb-3">
+                <label class="form-label fw-semibold">{{ form.password1.label }}</label>
+                <div class="input-group">
+                    <span class="input-group-text" style="background:var(--primary); color:#fff; border-color:var(--primary);"><i class="bi bi-lock"></i></span>
+                    {{ form.password1|add_class:"form-control"|attr:"id:id_password1" }}
+                    <button type="button" class="btn btn-outline-secondary toggle-btn"
+                        onclick="togglePassword('id_password1', this)">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                </div>
+                {% if form.password1.errors %}
+                <div class="text-danger small mt-1">{{ form.password1.errors|join:", " }}</div>
+                {% endif %}
+            </div>
+
+            <!-- Confirm Password -->
+            <div class="mb-3">
+                <label class="form-label fw-semibold">{{ form.password2.label }}</label>
+                <div class="input-group">
+                    <span class="input-group-text" style="background:var(--primary); color:#fff; border-color:var(--primary);"><i class="bi bi-lock-fill"></i></span>
+                    {{ form.password2|add_class:"form-control"|attr:"id:id_password2" }}
+                    <button type="button" class="btn btn-outline-secondary toggle-btn"
+                        onclick="togglePassword('id_password2', this)">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                </div>
+                {% if form.password2.errors %}
+                <div class="text-danger small mt-1">{{ form.password2.errors|join:", " }}</div>
+                {% endif %}
+            </div>
+
+            <!-- Submit -->
+            <div class="d-grid mt-4">
+                <button type="submit" class="btn" style="background:var(--primary); color:#fff;">
+                    <i class="bi bi-person-plus"></i> Register
+                </button>
+            </div>
+        </form>
+
+        <p class="text-center mt-4 text-muted">
+            Already have an account?
+            <a href="{% url 'accounts:login' %}" class="fw-bold" style="color:var(--primary);">Login</a>
+        </p>
+    </div>
+</div>
+
+<!-- Password toggle -->
+<script>
+    function togglePassword(fieldId, btn) {
+        const input = document.getElementById(fieldId);
+        const icon = btn.querySelector("i");
+        if (input.type === "password") {
+            input.type = "text";
+            icon.classList.replace("bi-eye", "bi-eye-slash");
+        } else {
+            input.type = "password";
+            icon.classList.replace("bi-eye-slash", "bi-eye");
+        }
+    }
+</script>
+
+<!-- Scoped styles -->
+<style>
+    .auth-card.no-motion,
+    .auth-card.no-motion * {
+        transition: none !important;
+    }
+
+    .auth-card.no-motion:hover {
+        transform: none !important;
+    }
+
+    .form-control {
+        background-color: #ffffff;
+        color: #1e293b;
+        border: 1px solid #cbd5e1;
+    }
+
+    .form-control::placeholder {
+        color: #94a3b8;
+    }
+
+    .form-control:focus {
+        border-color: #4f46e5;
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+        outline: none;
+    }
+
+    .toggle-btn {
+        border-color: #cbd5e1;
+    }
+
+    .toggle-btn:hover {
+        background: #f1f5f9;
+        color: #1e293b;
+    }
+</style>
+{% endblock %}

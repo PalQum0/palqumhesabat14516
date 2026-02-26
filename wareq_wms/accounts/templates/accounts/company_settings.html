@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-5 d-flex justify-content-center">
+    <div class="card p-4" style="max-width: 600px; width: 100%; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+        <h3 class="fw-bold mb-4" style="color:var(--primary);">
+            <i class="bi bi-building"></i> Company Settings
+        </h3>
+
+        <!-- Alerts -->
+        {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+            <!-- Company Name -->
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Company Name</label>
+                <div class="input-group">
+                    <span class="input-group-text" style="background:var(--primary); color:#fff; border-color:var(--primary);">
+                        <i class="bi bi-building"></i>
+                    </span>
+                    <input type="text" name="name" value="{{ company.name }}"
+                        class="form-control" placeholder="Enter company name"
+                        style="border-color:#cbd5e1;">
+                </div>
+            </div>
+
+            <!-- Current Plan -->
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Current Plan</label>
+                <p><span class="badge" style="background:#e0f2fe; color:#0369a1;">{{ company.plan }}</span></p>
+            </div>
+
+            <!-- Subscription Status -->
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Subscription Status</label>
+                <p><span class="badge" style="background:#fef9c3; color:#854d0e;">{{ company.subscription_status }}</span></p>
+            </div>
+
+            <!-- Trial Info -->
+            {% if company.trial_end %}
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Trial Ends</label>
+                <p><i class="bi bi-calendar"></i> {{ company.trial_end|date:"M d, Y" }}</p>
+            </div>
+            {% endif %}
+
+            <div class="d-grid">
+                <button type="submit" class="btn" style="background:var(--primary); color:#fff;">
+                    <i class="bi bi-save"></i> Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

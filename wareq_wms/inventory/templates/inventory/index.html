@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-5">
+
+    <h2 class="fw-bold mb-4" style="color:var(--primary);">
+        <i class="bi bi-box-seam" style="color:var(--primary);"></i> Inventory Dashboard
+    </h2>
+
+    <div class="row g-4 mb-4 text-center">
+        <div class="col-md-4">
+            <div class="card h-100" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;">
+                <div class="card-body">
+                    <i class="bi bi-box display-6 mb-2" style="color:var(--primary);"></i>
+                    <h2 class="fw-bold" style="color:var(--primary);">{{ total_items }}</h2>
+                    <p class="mb-0 text-muted">Total Items</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;">
+                <div class="card-body">
+                    <i class="bi bi-exclamation-triangle-fill display-6 text-warning mb-2"></i>
+                    <h2 class="fw-bold text-warning">{{ low_stock }}</h2>
+                    <p class="mb-0 text-muted">Low Stock</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;">
+                <div class="card-body">
+                    <i class="bi bi-slash-circle display-6 text-secondary mb-2"></i>
+                    <h2 class="fw-bold text-secondary">{{ out_of_stock }}</h2>
+                    <p class="mb-0 text-muted">Out of Stock</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;">
+        <div class="card-body">
+            <h5 class="fw-bold mb-3" style="color:var(--primary);">
+                <i class="bi bi-exclamation-circle"></i> Low Stock Items
+            </h5>
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr style="color:var(--primary);">
+                        <th>SKU</th>
+                        <th>Name</th>
+                        <th>Qty</th>
+                        <th>Min</th>
+                        <th>Supplier</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                    {% if item.quantity <= item.min_stock %}
+                    <tr>
+                        <td>{{ item.sku }}</td>
+                        <td><a href="{% url 'inventory:item_detail' item.id %}" style="color:var(--primary);">{{ item.name }}</a></td>
+                        <td><span class="badge" style="background:#fee2e2;color:#991b1b;">{{ item.quantity }}</span></td>
+                        <td>{{ item.min_stock }}</td>
+                        <td>{{ item.supplier|default:"-" }}</td>
+                    </tr>
+                    {% endif %}
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">No items found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;">
+        <div class="card-body">
+            <h5 class="fw-bold mb-3" style="color:var(--primary);">
+                <i class="bi bi-clock-history"></i> Recent Stock Movements
+            </h5>
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr style="color:var(--primary);">
+                        <th>Item</th>
+                        <th>Change</th>
+                        <th>Old -> New</th>
+                        <th>Reason</th>
+                        <th>By</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for move in recent_movements %}
+                    <tr>
+                        <td>{{ move.item.name }} ({{ move.item.sku }})</td>
+                        <td>
+                            {% if move.change > 0 %}
+                            <span class="text-success">+{{ move.change }}</span>
+                            {% else %}
+                            <span class="text-danger">{{ move.change }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ move.old_quantity }} -> {{ move.new_quantity }}</td>
+                        <td>{{ move.reason|default:"-" }}</td>
+                        <td>{{ move.updated_by|default:"System" }}</td>
+                        <td>{{ move.created_at|date:"M d, Y H:i" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">No stock movements yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

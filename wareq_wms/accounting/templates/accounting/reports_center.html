@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Reports Center{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 style="color:var(--primary);" class="mb-0">Reports Center</h3>
+        <a href="{% url 'core:dashboard' %}" class="btn btn-outline-secondary">Back to Dashboard</a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-3 col-md-6">
+            <div class="card bg-white border h-100" style="border-color:#cbd5e1 !important;">
+                <div class="card-header fw-bold" style="color:var(--primary); background:#f1f5f9;">Customer Reports</div>
+                <div class="card-body d-grid gap-2">
+                    <a class="btn btn-outline-secondary btn-sm" href="{% url 'accounting:customer_statement' %}">Customer Statement</a>
+                    <a class="btn btn-outline-secondary btn-sm" href="{% url 'accounting:aging_report' %}">A/R Aging</a>
+                    <a class="btn btn-outline-secondary btn-sm" href="{% url 'customers:api_stats' %}">Customer Stats API</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="card bg-white border h-100" style="border-color:#cbd5e1 !important;">
+                <div class="card-header fw-bold" style="color:var(--primary); background:#f1f5f9;">Supplier Reports</div>
+                <div class="card-body d-grid gap-2">
+                    <a class="btn btn-outline-secondary btn-sm" href="{% url 'accounting:supplier_statement' %}">Supplier Statement</a>
+                    <a class="btn btn-outline-secondary btn-sm" href="{% url 'accounting:aging_report' %}">A/P Aging</a>
+                    <a class="btn btn-outline-secondary btn-sm" href="{% url 'suppliers:api_stats' %}">Supplier Stats API</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="card bg-white border h-100" style="border-color:#cbd5e1 !important;">
+                <div class="card-header fw-bold" style="color:var(--primary); background:#f1f5f9;">Accounting Reports</div>
+                <div class="card-body d-grid gap-2">
+                    <a class="btn btn-outline-secondary btn-sm" href="{% url 'accounting:payment_voucher_list' %}">Payment Vouchers</a>
+                    <a class="btn btn-outline-secondary btn-sm" href="{% url 'accounting:financial_receipt_list' %}">Financial Receipts</a>
+                    <a class="btn btn-outline-secondary btn-sm" href="{% url 'accounting:aging_report' %}">Aging Summary</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="card bg-white border h-100" style="border-color:#cbd5e1 !important;">
+                <div class="card-header fw-bold" style="color:var(--primary); background:#f1f5f9;">Operations Reports</div>
+                <div class="card-body d-grid gap-2">
+                    <a class="btn btn-outline-secondary btn-sm" href="{% url 'orders:order_report' %}">Orders Report</a>
+                    <a class="btn btn-outline-secondary btn-sm" href="{% url 'inventory:stock_report' %}">Stock Report</a>
+                    <a class="btn btn-outline-secondary btn-sm" href="{% url 'dashboard:index' %}">Operations Dashboard</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

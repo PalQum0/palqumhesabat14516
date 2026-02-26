@@ -1,0 +1,253 @@
+/* ============================================================
+   PalQum — Orders App (Indigo/Slate Professional Theme)
+   ============================================================ */
+
+/* Scoping: all order pages share the clean light theme */
+.page-orders-list,
+.page-orders-edit,
+.page-orders-detail,
+.page-orders-delete,
+.page-orders-invoice,
+.page-orders-dashboard,
+.page-orders-report,
+.page-invoice {
+    font-family: "Inter", system-ui, sans-serif;
+    color: var(--text-primary);
+}
+
+/* No motion utility */
+.no-motion,
+.no-motion * {
+    transition: none !important;
+}
+
+.no-hover-table tbody tr:hover {
+    background: rgba(79,70,229,0.03) !important;
+}
+
+/* Links */
+.page-orders-list a,
+.page-orders-edit a,
+.page-orders-detail a,
+.page-orders-delete a,
+.page-orders-invoice a,
+.page-orders-dashboard a,
+.page-orders-report a,
+.page-invoice a {
+    color: var(--primary);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.page-orders-list a:hover,
+.page-orders-edit a:hover,
+.page-orders-detail a:hover,
+.page-orders-dashboard a:hover,
+.page-orders-report a:hover {
+    color: var(--primary-dark);
+}
+
+/* Cards */
+.stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-primary);
+}
+
+.stat-card:hover {
+    transform: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+/* Tables - override dark classes to light */
+.page-orders-list .table,
+.page-orders-edit .table,
+.page-orders-detail .table,
+.page-orders-delete .table,
+.page-orders-invoice .table,
+.page-orders-dashboard .table,
+.page-orders-report .table,
+.page-invoice .table {
+    background: transparent;
+    color: var(--text-primary);
+    border-color: var(--border);
+}
+
+.page-orders-list .table *,
+.page-orders-edit .table *,
+.page-orders-detail .table *,
+.page-orders-delete .table *,
+.page-orders-invoice .table *,
+.page-orders-dashboard .table *,
+.page-orders-report .table *,
+.page-invoice .table * {
+    color: var(--text-primary);
+}
+
+.table-dark {
+    background: transparent;
+    color: var(--text-primary);
+    border-color: var(--border);
+}
+
+.table-dark th,
+.table-dark td {
+    border-color: var(--border);
+}
+
+.custom-thead th {
+    background: var(--bg-body);
+    color: var(--text-secondary);
+    border-bottom: 2px solid var(--primary);
+    letter-spacing: 0.03em;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+/* Inputs */
+.custom-input,
+.custom-select {
+    background: #ffffff;
+    color: var(--text-primary);
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 0.5rem 0.75rem;
+}
+
+.custom-input::placeholder {
+    color: var(--text-muted);
+}
+
+.custom-input:focus,
+.custom-select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(79,70,229,0.15);
+}
+
+/* Live search dropdown */
+.page-orders-edit .live-dropdown {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    width: 100%;
+    max-height: 220px;
+    overflow-y: auto;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    z-index: 1050;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+}
+
+.page-orders-edit .live-dropdown .list-group-item {
+    background: #ffffff;
+    color: var(--text-primary);
+    border-color: var(--border);
+}
+
+.page-orders-edit .live-dropdown .list-group-item:hover {
+    background: #f1f5f9;
+    cursor: pointer;
+}
+
+.page-orders-edit .cell-relative {
+    position: relative;
+}
+
+.page-orders-edit .cell-relative select {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.page-orders-edit .card,
+.page-orders-edit .table-responsive {
+    position: relative;
+    z-index: 1;
+}
+
+/* Badges */
+.badge {
+    font-size: 0.75rem;
+    padding: 0.35rem 0.65rem;
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+/* Buttons - map danger to primary */
+.btn {
+    border-radius: 8px;
+}
+
+/* Pagination */
+.pagination .page-link {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+}
+
+.pagination .page-link:hover {
+    background: var(--bg-body);
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.pagination .page-item.disabled .page-link {
+    background: var(--bg-card);
+    color: var(--text-muted);
+}
+
+/* Grand total box */
+.page-orders-invoice .grand-total-box,
+.page-orders-detail .grand-total-box,
+.page-orders-edit .grand-total-box {
+    background: var(--bg-body);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.page-orders-invoice .grand-total-box h3,
+.page-orders-detail tfoot th:last-child,
+.page-orders-edit #grandTotal {
+    color: var(--primary);
+    font-weight: 800;
+}
+
+/* Mobile order cards */
+.order-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+}
+
+.order-card .row-line {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.25rem 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.875rem;
+}
+
+.order-card .row-line:last-of-type {
+    border-bottom: none;
+}
+
+/* Tooltips */
+[data-bs-toggle="tooltip"] {
+    cursor: help;
+}
+
+/* Select option readability */
+.form-select option {
+    background: #ffffff;
+    color: #111111;
+}
+

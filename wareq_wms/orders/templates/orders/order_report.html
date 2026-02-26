@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'orders/orders.css' %}?v=1">
+{% endblock %}
+
+{% block content %}
+<div class="page-orders-report container py-5" style="color:#0f172a;">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <h2 class="fw-bold" style="color:#4f46e5;">
+            <i class="bi bi-file-earmark-text"></i> Orders Report
+        </h2>
+        <a href="{% url 'orders:order_list' %}" class="btn" style="border:1px solid #4f46e5;color:#4f46e5;">
+            <i class="bi bi-arrow-left"></i> Back
+        </a>
+    </div>
+
+    <!-- Stats -->
+    <div class="row g-4 text-center mb-5">
+        <div class="col-md-2">
+            <div class="card p-4 shadow-sm" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;">
+                <h3 style="color:#0f172a;">{{ stats.total_orders }}</h3>
+                <p class="mb-0" style="color:#64748b;">Total</p>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card p-4 shadow-sm" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;">
+                <h3 style="color:#059669;">{{ stats.sales_count }}</h3>
+                <p class="mb-0" style="color:#64748b;">Sales</p>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card p-4 shadow-sm" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;">
+                <h3 style="color:#3b82f6;">{{ stats.purchase_count }}</h3>
+                <p class="mb-0" style="color:#64748b;">Purchases</p>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card p-4 shadow-sm" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;">
+                <h3 style="color:#f59e0b;">{{ stats.pending_count }}</h3>
+                <p class="mb-0" style="color:#64748b;">Pending</p>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card p-4 shadow-sm" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;">
+                <h3 style="color:#059669;">{{ stats.completed_count }}</h3>
+                <p class="mb-0" style="color:#64748b;">Completed</p>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card p-4 shadow-sm" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;">
+                <h3 style="color:#ef4444;">{{ stats.cancelled_count }}</h3>
+                <p class="mb-0" style="color:#64748b;">Cancelled</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-8">
+            <div class="card shadow-sm" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;">
+                <div class="card-body">
+                    <h5 class="fw-bold" style="color:#4f46e5;"><i class="bi bi-graph-up"></i> Orders by Month</h5>
+                    <canvas id="ordersMonthlyChart" height="120"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;">
+                <div class="card-body">
+                    <h5 class="fw-bold" style="color:#4f46e5;"><i class="bi bi-pie-chart"></i> Orders by Status</h5>
+                    <canvas id="ordersStatusChart" height="120"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Orders -->
+    <div class="card shadow-sm" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;">
+        <div class="card-body">
+            <h5 class="fw-bold" style="color:#4f46e5;"><i class="bi bi-clock-history"></i> Latest 10 Orders</h5>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr style="border-bottom:2px solid #e2e8f0;">
+                            <th style="color:#4f46e5;">ID</th>
+                            <th style="color:#4f46e5;">Type</th>
+                            <th style="color:#4f46e5;">Status</th>
+                            <th style="color:#4f46e5;">Customer</th>
+                            <th style="color:#4f46e5;">Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in recent_orders %}
+                        <tr>
+                            <td>#{{ order.id }}</td>
+                            <td>{% if order.order_type == "SALE" %}<span class="badge" style="background:#d1fae5;color:#065f46;">Sale</span>{% else
+                                %}<span class="badge" style="background:#dbeafe;color:#1e40af;">Purchase</span>{% endif %}</td>
+                            <td>
+                                {% if order.status == "PENDING" %}<span
+                                    class="badge" style="background:#fef3c7;color:#92400e;">Pending</span>
+                                {% elif order.status == "COMPLETED" %}<span class="badge" style="background:#d1fae5;color:#065f46;">Completed</span>
+                                {% else %}<span class="badge" style="background:#fee2e2;color:#991b1b;">Cancelled</span>{% endif %}
+                            </td>
+                            <td>{{ order.customer|default:"-" }}</td>
+                            <td>{{ order.created_at|date:"M d, Y" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted">No recent orders.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const monthlyData = {{ monthly_orders| safe }};
+    const statusData = {{ status_data| safe }};
+
+    new Chart(document.getElementById('ordersMonthlyChart'), {
+        type: 'line',
+        data: {
+            labels: monthlyData.map(x => "Month " + x.month),
+            datasets: [{ label: "Orders", data: monthlyData.map(x => x.count), borderColor: '#4f46e5', backgroundColor: 'rgba(79,70,229,0.2)', fill: true, tension: 0.4 }]
+        },
+        options: { plugins: { legend: { labels: { color: '#0f172a' } } }, scales: { x: { ticks: { color: '#64748b' } }, y: { ticks: { color: '#64748b' } } } }
+    });
+
+    new Chart(document.getElementById('ordersStatusChart'), {
+        type: 'doughnut',
+        data: { labels: statusData.map(x => x.status), datasets: [{ data: statusData.map(x => x.count), backgroundColor: ['#10b981', '#f59e0b', '#ef4444'] }] },
+        options: { plugins: { legend: { labels: { color: '#0f172a' } } } }
+    });
+</script>
+{% endblock %}

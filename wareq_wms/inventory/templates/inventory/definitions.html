@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold" style="color:var(--primary);">Inventory Definitions</h2>
+    </div>
+    <div class="row g-3">
+        <div class="col-md-4"><a class="card text-decoration-none p-3 h-100" href="{% url 'inventory:inventory_categories' %}"><h5>Inventory Categories</h5></a></div>
+        <div class="col-md-4"><a class="card text-decoration-none p-3 h-100" href="{% url 'inventory:inventory_units' %}"><h5>Units</h5></a></div>
+        <div class="col-md-4"><a class="card text-decoration-none p-3 h-100" href="{% url 'inventory:sale_price_categories' %}"><h5>Sale Price Categories</h5></a></div>
+        <div class="col-md-4"><a class="card text-decoration-none p-3 h-100" href="{% url 'inventory:inventory_settings' %}"><h5>Inventory Settings</h5></a></div>
+        <div class="col-md-4"><a class="card text-decoration-none p-3 h-100" href="{% url 'inventory:item_list' %}"><h5>Item Card</h5></a></div>
+        <div class="col-md-4"><a class="card text-decoration-none p-3 h-100" href="{% url 'inventory:stock_count_match' %}"><h5>Stock Count Match</h5></a></div>
+        <div class="col-md-4"><a class="card text-decoration-none p-3 h-100" href="{% url 'inventory:opening_stock_balances' %}"><h5>Opening Stock Balances</h5></a></div>
+        <div class="col-md-4"><a class="card text-decoration-none p-3 h-100" href="{% url 'inventory:adjust_zero_cost_prices' %}"><h5>Adjust Zero Cost Prices</h5></a></div>
+        <div class="col-md-4"><a class="card text-decoration-none p-3 h-100" href="{% url 'inventory:adjust_sale_prices' %}"><h5>Adjust Sale Prices</h5></a></div>
+        <div class="col-md-4"><a class="card text-decoration-none p-3 h-100" href="{% url 'inventory:sale_price_adjustment_voucher' %}"><h5>Sale Price Adjustment Voucher</h5></a></div>
+    </div>
+</div>
+{% endblock %}

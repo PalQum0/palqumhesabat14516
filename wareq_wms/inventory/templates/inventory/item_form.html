@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-5 d-flex justify-content-center">
+    <div class="card w-100" style="max-width:760px;background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;">
+        <div class="card-body">
+
+            <h2 class="fw-bold mb-4 text-center" style="color:var(--primary);">
+                {% if form.instance.pk %}
+                <i class="bi bi-pencil-square"></i> Edit Item
+                {% else %}
+                <i class="bi bi-plus-circle"></i> Add Item
+                {% endif %}
+            </h2>
+
+            <form method="post" id="itemForm">
+                {% csrf_token %}
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="id_sku" class="form-label"><i class="bi bi-upc"></i> SKU</label>
+                        {{ form.sku }}
+                        <div id="skuFeedback" class="small mt-1"></div>
+                        {% if form.sku.errors %}<div class="text-danger small">{{ form.sku.errors|join:", " }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label for="id_barcode" class="form-label"><i class="bi bi-upc-scan"></i> Barcode</label>
+                        {{ form.barcode }}
+                        <div id="barcodeFeedback" class="small mt-1"></div>
+                        {% if form.barcode.errors %}<div class="text-danger small">{{ form.barcode.errors|join:", " }}</div>{% endif %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="id_name" class="form-label"><i class="bi bi-box"></i> Name</label>
+                        {{ form.name }}
+                        {% if form.name.errors %}<div class="text-danger small">{{ form.name.errors|join:", " }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label for="id_category_ref" class="form-label"><i class="bi bi-tag"></i> Category</label>
+                        {{ form.category_ref }}
+                        <a class="small" href="{% url 'inventory:inventory_categories' %}">+ Add category</a>
+                    </div>
+
+                    <div class="col-12">
+                        <label for="id_description" class="form-label"><i class="bi bi-card-text"></i> Description</label>
+                        {{ form.description }}
+                    </div>
+
+                    <div class="col-md-3">
+                        <label for="id_quantity" class="form-label"><i class="bi bi-123"></i> Quantity</label>
+                        {{ form.quantity }}
+                    </div>
+                    <div class="col-md-3">
+                        <label for="id_min_stock" class="form-label"><i class="bi bi-exclamation-circle"></i> Min Stock</label>
+                        {{ form.min_stock }}
+                    </div>
+                    <div class="col-md-3">
+                        <label for="id_base_unit" class="form-label"><i class="bi bi-rulers"></i> Base Unit</label>
+                        {{ form.base_unit }}
+                        <a class="small" href="{% url 'inventory:inventory_units' %}">+ Add unit</a>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="id_supplier" class="form-label"><i class="bi bi-truck"></i> Supplier</label>
+                        {{ form.supplier }}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="id_cost_price" class="form-label"><i class="bi bi-cash"></i> Cost Price</label>
+                        {{ form.cost_price }}
+                    </div>
+                    <div class="col-md-6">
+                        <label for="id_price" class="form-label"><i class="bi bi-cash-stack"></i> Sale Price</label>
+                        {{ form.price }}
+                    </div>
+
+                    <div class="col-12">
+                        <div class="card p-3 mt-2">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h6 class="mb-0" style="color:var(--primary);"><i class="bi bi-list-check"></i> Unit Conversions</h6>
+                                <button type="button" id="addConversionRow" class="btn btn-sm btn-outline-primary">+ Add Unit</button>
+                            </div>
+                            <p class="small text-muted mb-2">Set how many base units are in one selected unit. Example: Piece=1, Carton=14.</p>
+                            <div class="table-responsive">
+                                <table class="table align-middle mb-0" id="conversionTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Unit</th>
+                                            <th>Factor (in base units)</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for row in conversion_rows %}
+                                        <tr>
+                                            <td>
+                                                <select name="conv_unit" class="form-select">
+                                                    {% for u in units %}
+                                                        <option value="{{ u.id }}" {% if row.unit_id == u.id %}selected{% endif %}>{{ u.name }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                            </td>
+                                            <td><input type="number" name="conv_factor" class="form-control" min="1" value="{{ row.factor }}"></td>
+                                            <td class="text-end"><button type="button" class="btn btn-sm btn-outline-danger remove-row">Remove</button></td>
+                                        </tr>
+                                        {% empty %}
+                                        <tr>
+                                            <td>
+                                                <select name="conv_unit" class="form-select">
+                                                    <option value="">Select unit</option>
+                                                    {% for u in units %}
+                                                        <option value="{{ u.id }}">{{ u.name }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                            </td>
+                                            <td><input type="number" name="conv_factor" class="form-control" min="1" value="1"></td>
+                                            <td class="text-end"><button type="button" class="btn btn-sm btn-outline-danger remove-row">Remove</button></td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 form-check ms-1 mt-2">
+                        {{ form.is_active }}
+                        <label class="form-check-label" for="id_is_active">Active product</label>
+                    </div>
+                </div>
+
+                <div class="d-grid mt-4">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-save"></i> Save Item
+                    </button>
+                </div>
+            </form>
+
+            <div class="text-center mt-3">
+                <a href="{% url 'inventory:item_list' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left-circle"></i> Back to Inventory
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const itemId = "{{ form.instance.pk|default:'' }}";
+
+        const validateField = (inputId, feedbackId, endpoint, key) => {
+            const input = document.getElementById(inputId);
+            const feedback = document.getElementById(feedbackId);
+            if (!input || !feedback) return;
+
+            input.addEventListener("input", () => {
+                const value = input.value.trim();
+                if (value.length < 3) {
+                    feedback.textContent = "";
+                    return;
+                }
+
+                fetch(`${endpoint}?${key}=${encodeURIComponent(value)}&item_id=${itemId}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.exists) {
+                            feedback.textContent = `${key.toUpperCase()} already exists.`;
+                            feedback.classList.add("text-danger");
+                            feedback.classList.remove("text-success");
+                        } else {
+                            feedback.textContent = `${key.toUpperCase()} available.`;
+                            feedback.classList.add("text-success");
+                            feedback.classList.remove("text-danger");
+                        }
+                    });
+            });
+        };
+
+        validateField("id_sku", "skuFeedback", "/inventory/validate-sku/", "sku");
+        validateField("id_barcode", "barcodeFeedback", "/inventory/validate-barcode/", "barcode");
+
+        const tableBody = document.querySelector("#conversionTable tbody");
+        const addBtn = document.getElementById("addConversionRow");
+        const unitsOptions = `
+            <option value="">Select unit</option>
+            {% for u in units %}
+                <option value="{{ u.id }}">{{ u.name }}</option>
+            {% endfor %}
+        `;
+
+        const bindRemoveButtons = () => {
+            document.querySelectorAll(".remove-row").forEach(btn => {
+                btn.onclick = () => {
+                    const tr = btn.closest("tr");
+                    if (tableBody.querySelectorAll("tr").length > 1) {
+                        tr.remove();
+                    } else {
+                        tr.querySelector("select[name='conv_unit']").value = "";
+                        tr.querySelector("input[name='conv_factor']").value = "1";
+                    }
+                };
+            });
+        };
+
+        addBtn.addEventListener("click", () => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td><select name="conv_unit" class="form-select">${unitsOptions}</select></td>
+                <td><input type="number" name="conv_factor" class="form-control" min="1" value="1"></td>
+                <td class="text-end"><button type="button" class="btn btn-sm btn-outline-danger remove-row">Remove</button></td>
+            `;
+            tableBody.appendChild(tr);
+            bindRemoveButtons();
+        });
+        bindRemoveButtons();
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-5">
+
+    {% if perms.inventory.change_item %}
+    <div class="card mb-4" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;">
+        <div class="card-body">
+            <h2 class="fw-bold mb-3" style="color:var(--primary);">
+                <i class="bi bi-box"></i> {{ item.name }}
+            </h2>
+            <p><i class="bi bi-upc"></i> SKU: <strong>{{ item.sku }}</strong></p>
+            <p><i class="bi bi-upc-scan"></i> Barcode: <strong>{{ item.barcode|default:"-" }}</strong></p>
+            <p><i class="bi bi-tag"></i> Category: <strong>{{ item.display_category }}</strong></p>
+            <p><i class="bi bi-card-text"></i> Description: {{ item.description|default:"-" }}</p>
+            <p>
+                <i class="bi bi-123"></i> Quantity:
+                {% if item.quantity <= item.min_stock %}
+                <span class="badge" style="background:#fee2e2;color:#991b1b;">{{ item.quantity }}</span>
+                {% else %}
+                <span class="badge" style="background:#dcfce7;color:#166534;">{{ item.quantity }}</span>
+                {% endif %}
+            </p>
+            <p><i class="bi bi-exclamation-circle"></i> Minimum Stock: {{ item.min_stock }} {{ item.display_unit }}</p>
+            <p><i class="bi bi-cash-stack"></i> Price: ${{ item.price }}</p>
+            <p><i class="bi bi-cash"></i> Cost: ${{ item.cost_price }}</p>
+            <p><i class="bi bi-graph-up"></i> Margin / Unit: ${{ item.margin_per_unit }}</p>
+            <p><i class="bi bi-box2-heart"></i> Stock Value: ${{ item.stock_value }}</p>
+            <p>
+                <i class="bi bi-truck"></i> Supplier:
+                {% if item.supplier %}
+                <a href="{% url 'suppliers:supplier_detail' item.supplier.id %}" class="text-decoration-none" style="color:var(--primary);">
+                    {{ item.supplier.name }}
+                </a>
+                {% else %}
+                <span class="text-muted">-</span>
+                {% endif %}
+            </p>
+            <p>
+                <i class="bi bi-toggle-on"></i> Status:
+                {% if item.is_active %}
+                <span class="badge bg-success-subtle text-success-emphasis">Active</span>
+                {% else %}
+                <span class="badge bg-secondary-subtle text-secondary-emphasis">Inactive</span>
+                {% endif %}
+            </p>
+            <p><i class="bi bi-clock"></i> Added: {{ item.created_at|date:"M d, Y H:i" }}</p>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="card mb-4" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;">
+        <div class="card-body">
+            <h4 class="fw-bold mb-3" style="color:var(--primary);"><i class="bi bi-pencil-square"></i> Adjust Stock</h4>
+            <form id="adjustStockForm" method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="stock_adjust">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        {{ adjustment_form.amount }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ adjustment_form.reason }}
+                    </div>
+                    <div class="col-md-2 d-grid">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-check-circle"></i> Update
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card mb-4" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;">
+        <div class="card-body">
+            <h4 class="fw-bold mb-3" style="color:var(--primary);"><i class="bi bi-rulers"></i> Item Unit Settings</h4>
+            <form method="post" class="row g-3 mb-3">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="unit_conversion">
+                <div class="col-md-4">
+                    <label class="form-label">Unit</label>
+                    {{ conversion_form.unit }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Factor (base units)</label>
+                    {{ conversion_form.factor }}
+                </div>
+                <div class="col-md-4 d-grid">
+                    <button type="submit" class="btn btn-primary mt-4">Save Conversion</button>
+                </div>
+            </form>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr style="color:var(--primary);">
+                            <th>Unit</th>
+                            <th>Rule</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if item.display_unit %}
+                        <tr>
+                            <td>{{ item.display_unit }}</td>
+                            <td>1 {{ item.display_unit }} = 1 base</td>
+                        </tr>
+                        {% endif %}
+                        {% for c in conversions %}
+                        <tr>
+                            <td>{{ c.unit.name }}</td>
+                            <td>1 {{ c.unit.name }} = {{ c.factor }} base</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="2" class="text-muted text-center">No additional unit conversions yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;">
+        <div class="card-body">
+            <h4 class="fw-bold mb-3" style="color:var(--primary);"><i class="bi bi-clock-history"></i> Stock History</h4>
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr style="color:var(--primary);">
+                        <th>Change</th>
+                        <th>Old -> New</th>
+                        <th>Reason</th>
+                        <th>By</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for move in movements %}
+                    <tr>
+                        <td>
+                            {% if move.change > 0 %}
+                            <span class="text-success">+{{ move.change }}</span>
+                            {% else %}
+                            <span class="text-danger">{{ move.change }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ move.old_quantity }} -> {{ move.new_quantity }}</td>
+                        <td>{{ move.reason|default:"-" }}</td>
+                        <td>{{ move.updated_by|default:"System" }}</td>
+                        <td>{{ move.created_at|date:"M d, Y H:i" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">No stock movements yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="mt-4 d-flex gap-2">
+        {% if perms.inventory.change_item %}
+        <a href="{% url 'inventory:item_update' item.id %}" class="btn btn-outline-secondary">
+            <i class="bi bi-pencil"></i> Edit
+        </a>
+        {% endif %}
+        {% if perms.inventory.delete_item %}
+        <a href="{% url 'inventory:item_delete' item.id %}" class="btn btn-danger">
+            <i class="bi bi-trash"></i> Delete
+        </a>
+        {% endif %}
+        <a href="{% url 'inventory:item_list' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back
+        </a>
+    </div>
+
+</div>
+
+{% if perms.inventory.change_item %}
+<script>
+    document.getElementById("adjustStockForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const formData = new FormData(this);
+
+        fetch(`/inventory/{{ item.id }}/update-stock/`, {
+            method: "POST",
+            headers: { "X-CSRFToken": formData.get("csrfmiddlewaretoken") },
+            body: formData
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert(data.error);
+                }
+            });
+    });
+</script>
+{% endif %}
+{% endblock %}

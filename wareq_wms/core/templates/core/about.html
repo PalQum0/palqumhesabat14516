@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-5 text-center">
+    <!-- Hero -->
+    <h2 class="fw-bold mb-3" style="color:var(--primary);">About PalQum</h2>
+    <p class="lead" style="color:#334155;">Empowering warehouses with technology that is fast, secure, and scalable.</p>
+
+    <!-- Small Intro -->
+    <div class="mt-4">
+        <p class="fs-5" style="color:#475569;">
+            PalQum is a modern Warehouse Management System built to help businesses streamline operations,
+            reduce errors, and achieve growth with confidence. Our platform combines speed, security,
+            and scalability so that businesses of all sizes—from startups to enterprises—can operate efficiently.
+        </p>
+    </div>
+
+    <!-- Features -->
+    <div class="row g-4 mt-5">
+        <div class="col-md-4">
+            <div class="card p-4 shadow-sm rounded-4 h-100" style="background:#ffffff;border:1px solid #e2e8f0;">
+                <i class="bi bi-lightning-charge display-5 mb-3" style="color:#4f46e5;"></i>
+                <h5 class="fw-bold" style="color:#0f172a;">Fast & Efficient</h5>
+                <p style="color:#475569;">Process orders and manage stock with unmatched speed and accuracy.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-4 shadow-sm rounded-4 h-100" style="background:#ffffff;border:1px solid #e2e8f0;">
+                <i class="bi bi-shield-check display-5 mb-3" style="color:#4f46e5;"></i>
+                <h5 class="fw-bold" style="color:#0f172a;">Secure & Reliable</h5>
+                <p style="color:#475569;">Protect your data with industry-grade encryption, backups, and uptime.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-4 shadow-sm rounded-4 h-100" style="background:#ffffff;border:1px solid #e2e8f0;">
+                <i class="bi bi-graph-up display-5 mb-3" style="color:#4f46e5;"></i>
+                <h5 class="fw-bold" style="color:#0f172a;">Scalable</h5>
+                <p style="color:#475569;">Designed to grow with your business, no matter the size or complexity.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-4 shadow-sm rounded-4 h-100" style="background:#ffffff;border:1px solid #e2e8f0;">
+                <i class="bi bi-ui-checks-grid display-5 mb-3" style="color:#4f46e5;"></i>
+                <h5 class="fw-bold" style="color:#0f172a;">User-Friendly</h5>
+                <p style="color:#475569;">Simple dashboards and workflows make it easy for teams to get started quickly.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-4 shadow-sm rounded-4 h-100" style="background:#ffffff;border:1px solid #e2e8f0;">
+                <i class="bi bi-bar-chart-line display-5 mb-3" style="color:#4f46e5;"></i>
+                <h5 class="fw-bold" style="color:#0f172a;">Real-Time Insights</h5>
+                <p style="color:#475569;">Track inventory, orders, and performance with live reports and analytics.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-4 shadow-sm rounded-4 h-100" style="background:#ffffff;border:1px solid #e2e8f0;">
+                <i class="bi bi-headset display-5 mb-3" style="color:#4f46e5;"></i>
+                <h5 class="fw-bold" style="color:#0f172a;">24/7 Support</h5>
+                <p style="color:#475569;">Our dedicated team is available around the clock to keep your operations running.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mission & Values -->
+    <div class="mt-5">
+        <h4 class="fw-bold" style="color:var(--primary);">Our Mission</h4>
+        <p style="color:#475569;">
+            At PalQum, our mission is to remove the complexity of warehouse management by providing
+            a system that's powerful yet simple to use. We help businesses save time,
+            cut costs, and focus on growth instead of operations.
+        </p>
+
+        <h4 class="fw-bold mt-4" style="color:var(--primary);">Our Core Values</h4>
+        <ul class="list-unstyled" style="color:#475569;">
+            <li><i class="bi bi-check-circle" style="color:#4f46e5;"></i> Efficiency: Making every process seamless.</li>
+            <li><i class="bi bi-check-circle" style="color:#4f46e5;"></i> Transparency: Clear insights for better decisions.</li>
+            <li><i class="bi bi-check-circle" style="color:#4f46e5;"></i> Scalability: Building tools that adapt with you.</li>
+        </ul>
+    </div>
+
+    <!-- CTA -->
+    <div class="mt-5 p-5 rounded-4 shadow-sm" style="background:#ffffff;border:1px solid #e2e8f0;">
+        <h4 class="fw-bold" style="color:var(--primary);">Ready to take your warehouse to the next level?</h4>
+        <p style="color:#475569;">Let's build smarter, faster, and stronger operations together.</p>
+        <a href="{% url 'core:contact' %}" class="btn btn-danger btn-lg mt-3">
+            <i class="bi bi-envelope-fill"></i> Contact Us
+        </a>
+    </div>
+</div>
+{% endblock %}
+

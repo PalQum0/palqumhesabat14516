@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Aging Report{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 style="color:var(--primary);" class="mb-0">Aging Report (Per Invoice)</h3>
+        <a href="?format=pdf" class="btn btn-outline-warning">Export PDF</a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card bg-white border p-3" style="border-color:#cbd5e1 !important;">
+                <h5>Customer Aging (A/R)</h5>
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle">
+                        <thead>
+                            <tr>
+                                <th>Customer</th>
+                                <th>Invoice</th>
+                                <th>Date</th>
+                                <th>Outstanding</th>
+                                <th>Age</th>
+                                <th>Bucket</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in customer_rows %}
+                            <tr>
+                                <td>{{ row.party }}</td>
+                                <td>{{ row.invoice_ref }}</td>
+                                <td>{{ row.invoice_date }}</td>
+                                <td>{{ row.outstanding }}</td>
+                                <td>{{ row.age_days }}</td>
+                                <td>{{ row.bucket }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="6" class="text-muted text-center">No outstanding customer invoices.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="small">
+                    <strong>Bucket totals:</strong>
+                    0-30: {{ customer_bucket_totals.b0_30 }} |
+                    31-60: {{ customer_bucket_totals.b31_60 }} |
+                    61-90: {{ customer_bucket_totals.b61_90 }} |
+                    90+: {{ customer_bucket_totals.b90_plus }}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card bg-white border p-3" style="border-color:#cbd5e1 !important;">
+                <h5>Supplier Aging (A/P)</h5>
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle">
+                        <thead>
+                            <tr>
+                                <th>Supplier</th>
+                                <th>Invoice</th>
+                                <th>Date</th>
+                                <th>Outstanding</th>
+                                <th>Age</th>
+                                <th>Bucket</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in supplier_rows %}
+                            <tr>
+                                <td>{{ row.party }}</td>
+                                <td>{{ row.invoice_ref }}</td>
+                                <td>{{ row.invoice_date }}</td>
+                                <td>{{ row.outstanding }}</td>
+                                <td>{{ row.age_days }}</td>
+                                <td>{{ row.bucket }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="6" class="text-muted text-center">No outstanding supplier invoices.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="small">
+                    <strong>Bucket totals:</strong>
+                    0-30: {{ supplier_bucket_totals.b0_30 }} |
+                    31-60: {{ supplier_bucket_totals.b31_60 }} |
+                    61-90: {{ supplier_bucket_totals.b61_90 }} |
+                    90+: {{ supplier_bucket_totals.b90_plus }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

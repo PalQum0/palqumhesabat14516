@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Payment Vouchers{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <h3 style="color:var(--primary);" class="mb-0">Payment Vouchers</h3>
+        <div class="d-flex gap-2">
+            <a href="{% url 'accounting:customer_statement' %}" class="btn btn-outline-secondary">Customer Statement</a>
+            <a href="{% url 'accounting:supplier_statement' %}" class="btn btn-outline-secondary">Supplier Statement</a>
+            <a href="{% url 'accounting:aging_report' %}" class="btn btn-outline-warning">Aging</a>
+            <a href="{% url 'accounting:payment_voucher_create' %}" class="btn btn-danger">New Voucher</a>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Date</th>
+                    <th>Party</th>
+                    <th>Type</th>
+                    <th>Amount</th>
+                    <th>Method</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for voucher in vouchers %}
+                <tr>
+                    <td>{{ voucher.voucher_no }}</td>
+                    <td>{{ voucher.voucher_date }}</td>
+                    <td>{% if voucher.customer %}{{ voucher.customer.name }}{% else %}{{ voucher.supplier.name }}{% endif %}</td>
+                    <td>{{ voucher.party_type }}</td>
+                    <td>{{ voucher.amount }}</td>
+                    <td>{{ voucher.payment_method }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center text-muted">No vouchers yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

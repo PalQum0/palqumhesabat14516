@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}New Payment Voucher{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 760px;">
+    <h3 style="color:var(--primary);" class="mb-4">Create Payment Voucher</h3>
+    <form method="post" class="card bg-white border p-4" style="border-color:#cbd5e1 !important;">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger">Save</button>
+            <a href="{% url 'accounting:payment_voucher_list' %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

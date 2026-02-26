@@ -1,0 +1,162 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}PalQum{% endblock %}</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="icon" type="image/png" href="{% static 'images/palqum-icon.png' %}">
+
+    {% block extra_head %}{% endblock %}
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body class="{% if user.is_authenticated %}has-sidebar{% else %}no-sidebar{% endif %}">
+{% if user.is_authenticated %}
+    <aside class="app-sidebar" id="appSidebar">
+        <div class="sidebar-brand">
+            <img src="{% static 'images/palqum-icon.png' %}" alt="PalQum Icon">
+            <span>PalQum</span>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-label">Main</div>
+            <div class="nav-item"><a class="nav-link {% if request.resolver_match.namespace == 'dashboard' %}active{% endif %}" href="{% url 'dashboard:index' %}"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a></div>
+            <div class="nav-item"><a class="nav-link {% if request.resolver_match.namespace == 'core' and request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'core:dashboard' %}"><i class="bi bi-speedometer2"></i> App Dashboard</a></div>
+            <div class="nav-item"><a class="nav-link {% if request.resolver_match.namespace == 'inventory' %}active{% endif %}" href="{% url 'inventory:item_list' %}"><i class="bi bi-box-seam"></i> Inventory</a></div>
+            <div class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'inventory_definitions' or request.resolver_match.url_name == 'sale_price_categories' or request.resolver_match.url_name == 'inventory_settings' or request.resolver_match.url_name == 'stock_count_match' or request.resolver_match.url_name == 'opening_stock_balances' or request.resolver_match.url_name == 'adjust_zero_cost_prices' or request.resolver_match.url_name == 'adjust_sale_prices' or request.resolver_match.url_name == 'sale_price_adjustment_voucher' %}active{% endif %}" href="{% url 'inventory:inventory_definitions' %}"><i class="bi bi-grid"></i> Inventory Definitions</a></div>
+            <div class="nav-item"><a class="nav-link {% if request.resolver_match.namespace == 'orders' %}active{% endif %}" href="{% url 'orders:order_list' %}"><i class="bi bi-cart-check"></i> Orders</a></div>
+            <div class="nav-item"><a class="nav-link {% if request.resolver_match.namespace == 'customers' %}active{% endif %}" href="{% url 'customers:customer_list' %}"><i class="bi bi-people"></i> Customers</a></div>
+            <div class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'customer_definitions' or request.resolver_match.url_name == 'customer_categories' or request.resolver_match.url_name == 'customer_levels' or request.resolver_match.url_name == 'customer_card_types' or request.resolver_match.url_name == 'customer_opening_balances' or request.resolver_match.url_name == 'customer_balance_adjustments' %}active{% endif %}" href="{% url 'customers:customer_definitions' %}"><i class="bi bi-person-vcard"></i> Customer Definitions</a></div>
+            <div class="nav-item"><a class="nav-link {% if request.resolver_match.namespace == 'suppliers' %}active{% endif %}" href="{% url 'suppliers:supplier_list' %}"><i class="bi bi-truck"></i> Suppliers</a></div>
+
+            <div class="nav-label">Finance</div>
+            <div class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'payment_voucher_list' or request.resolver_match.url_name == 'payment_voucher_create' %}active{% endif %}" href="{% url 'accounting:payment_voucher_list' %}"><i class="bi bi-receipt-cutoff"></i> Payment Vouchers</a></div>
+            <div class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'financial_receipt_list' or request.resolver_match.url_name == 'financial_receipt_create' %}active{% endif %}" href="{% url 'accounting:financial_receipt_list' %}"><i class="bi bi-cash-coin"></i> Financial Receipts</a></div>
+
+            <div class="nav-label">Reports</div>
+            <div class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'customer_statement' %}active{% endif %}" href="{% url 'accounting:customer_statement' %}"><i class="bi bi-file-earmark-text"></i> Customer Statement</a></div>
+            <div class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'supplier_statement' %}active{% endif %}" href="{% url 'accounting:supplier_statement' %}"><i class="bi bi-journal-text"></i> Supplier Statement</a></div>
+            <div class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'aging_report' %}active{% endif %}" href="{% url 'accounting:aging_report' %}"><i class="bi bi-hourglass-split"></i> Aging Report</a></div>
+            <div class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'reports_center' %}active{% endif %}" href="{% url 'accounting:reports_center' %}"><i class="bi bi-bar-chart-line"></i> Reports Center</a></div>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="user-avatar">{{ user.username|first|upper }}</div>
+                <div>
+                    <div class="user-name">{{ user.username }}</div>
+                    <div class="user-role">{{ user.role|default:"Member" }}</div>
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{% url 'accounts:profile' %}" class="btn btn-sm btn-outline-light flex-fill" style="border-color:rgba(255,255,255,0.2);color:#c7d2fe;"><i class="bi bi-person"></i> Profile</a>
+                <form method="post" action="{% url 'accounts:logout' %}" class="flex-fill">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm w-100" style="background:rgba(239,68,68,0.15);color:#fca5a5;border:1px solid rgba(239,68,68,0.3);"><i class="bi bi-box-arrow-right"></i> Logout</button>
+                </form>
+            </div>
+        </div>
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <div class="app-main">
+        <header class="app-topbar">
+            <div class="d-flex align-items-center gap-3">
+                <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="Toggle sidebar"><i class="bi bi-list"></i></button>
+                <span class="topbar-title">{% block topbar_title %}PalQum{% endblock %}</span>
+            </div>
+            <div class="topbar-actions">
+                <a href="{% url 'core:home' %}" class="btn btn-sm btn-outline-light"><i class="bi bi-house"></i></a>
+            </div>
+        </header>
+{% else %}
+    <nav class="public-navbar navbar navbar-expand-lg sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'core:home' %}"><img src="{% static 'images/palqum-icon.png' %}" alt="PalQum Icon" width="36" class="me-2">PalQum</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" aria-controls="navMenu" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+            <div class="collapse navbar-collapse" id="navMenu">
+                <ul class="navbar-nav ms-auto align-items-center gap-1">
+                    <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'core:home' %}">Home</a></li>
+                    <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'about' %}active{% endif %}" href="{% url 'core:about' %}">About</a></li>
+                    <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'contact' %}active{% endif %}" href="{% url 'core:contact' %}">Contact</a></li>
+                    <li class="nav-item ms-2"><a href="{% url 'accounts:login' %}" class="btn btn-outline-primary btn-sm">Login</a></li>
+                    <li class="nav-item ms-1"><a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm">Register</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+{% endif %}
+
+    <main class="content-wrapper flex-fill"{% if user.is_authenticated %} style="padding: 1.5rem;"{% endif %}>
+        {% block content %}{% endblock %}
+    </main>
+
+{% if user.is_authenticated %}
+    </div>
+{% else %}
+    <footer class="public-footer py-4 text-center mt-auto">
+        <div class="container">
+            <div class="d-flex justify-content-center gap-4 mb-2">
+                <a href="#" title="Facebook"><i class="bi bi-facebook"></i></a>
+                <a href="#" title="Twitter"><i class="bi bi-twitter-x"></i></a>
+                <a href="#" title="LinkedIn"><i class="bi bi-linkedin"></i></a>
+                <a href="#" title="GitHub"><i class="bi bi-github"></i></a>
+            </div>
+            <p class="mb-0 small text-muted">&copy; {% now "Y" %} <span class="fw-bold" style="color:var(--primary);">PalQum</span> - All rights reserved.</p>
+        </div>
+    </footer>
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+{% if user.is_authenticated %}
+<script>
+const sidebarToggle = document.getElementById('sidebarToggle');
+const sidebar = document.getElementById('appSidebar');
+const overlay = document.getElementById('sidebarOverlay');
+if (sidebarToggle) {
+    sidebarToggle.addEventListener('click', () => {
+        sidebar.classList.toggle('show');
+        overlay.classList.toggle('show');
+    });
+}
+if (overlay) {
+    overlay.addEventListener('click', () => {
+        sidebar.classList.remove('show');
+        overlay.classList.remove('show');
+    });
+}
+</script>
+{% endif %}
+
+<script>
+(function() {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+    const targets = document.querySelectorAll('.card, .stat-card, .feature-card, .table-responsive, form');
+    targets.forEach((el, idx) => {
+        el.classList.add('reveal');
+        el.style.transitionDelay = `${Math.min(idx * 30, 240)}ms`;
+    });
+    const observer = new IntersectionObserver((entries, obs) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                obs.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.12 });
+    targets.forEach((el) => observer.observe(el));
+})();
+</script>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

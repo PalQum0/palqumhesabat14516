@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-5 d-flex justify-content-center">
+    <div class="card shadow-sm bg-white w-100" style="max-width: 900px;">
+        <div class="card-body">
+
+            <!-- Supplier Header -->
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <h2 class="fw-bold mb-0" style="color:var(--primary);">
+                    <i class="bi bi-building"></i> {{ supplier.name }}
+                </h2>
+                <span class="badge {{ supplier.is_active|yesno:'bg-success,bg-secondary' }} px-3 py-2">
+                    {{ supplier.is_active|yesno:"Active,Inactive" }}
+                </span>
+            </div>
+
+            <!-- Supplier Info -->
+            <ul class="list-group list-group-flush mb-4">
+                <li class="list-group-item bg-white"><i class="bi bi-envelope" style="color:#4f46e5;"></i>
+                    <span class="fw-semibold">Email:</span> {{ supplier.email }}
+                </li>
+                <li class="list-group-item bg-white"><i class="bi bi-telephone" style="color:#4f46e5;"></i>
+                    <span class="fw-semibold">Phone:</span> {{ supplier.phone|default:"-" }}
+                </li>
+                <li class="list-group-item bg-white"><i class="bi bi-geo-alt" style="color:#4f46e5;"></i>
+                    <span class="fw-semibold">Address:</span> {{ supplier.address|default:"-" }}
+                </li>
+                <li class="list-group-item bg-white"><i class="bi bi-clock" style="color:#4f46e5;"></i>
+                    <span class="fw-semibold">Added on:</span> {{ supplier.created_at|date:"M d, Y" }}
+                </li>
+            </ul>
+
+            <!-- Supplier Stats -->
+            <div class="row g-3 mb-4 text-center">
+                <div class="col-md-3">
+                    <div class="card bg-white shadow-sm p-3" style="border-left:3px solid #4f46e5;">
+                        <i class="bi bi-box-seam fs-3" style="color:#4f46e5;"></i>
+                        <h4 class="fw-bold mt-2" style="color:#1e293b;">{{ item_count }}</h4>
+                        <p class="mb-0 small text-muted">Items</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-white shadow-sm p-3" style="border-left:3px solid #4f46e5;">
+                        <i class="bi bi-currency-dollar fs-3" style="color:#4f46e5;"></i>
+                        <h4 class="fw-bold mt-2" style="color:#1e293b;">${{ catalog_value|floatformat:2 }}</h4>
+                        <p class="mb-0 small text-muted">Catalog Value</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-white shadow-sm p-3" style="border-left:3px solid #4f46e5;">
+                        <i class="bi bi-tag fs-3" style="color:#4f46e5;"></i>
+                        <h4 class="fw-bold mt-2" style="color:#1e293b;">${{ average_price|floatformat:2 }}</h4>
+                        <p class="mb-0 small text-muted">Avg. Price</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-white shadow-sm p-3" style="border-left:3px solid #4f46e5;">
+                        <i class="bi bi-clock-history fs-3" style="color:#4f46e5;"></i>
+                        <h4 class="fw-bold mt-2" style="color:#1e293b;">
+                            {% if latest_item %}{{ latest_item.name }}{% else %}-{% endif %}
+                        </h4>
+                        <p class="mb-0 small text-muted">Latest Item</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Supplied Items -->
+            {% if items %}
+            <div class="mt-4">
+                <h5 class="fw-bold" style="color:var(--primary);"><i class="bi bi-box"></i> Supplied Items</h5>
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr style="color:#4f46e5;">
+                            <th>SKU</th>
+                            <th>Name</th>
+                            <th class="text-end">Qty</th>
+                            <th class="text-end">Price</th>
+                            <th class="text-end">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td>{{ item.sku }}</td>
+                            <td>{{ item.name }}</td>
+                            <td class="text-end">{{ item.quantity }}</td>
+                            <td class="text-end">${{ item.price|floatformat:2 }}</td>
+                            <td class="text-end">${{ item.quantity|floatformat:0|add:"0"|floatformat }}{{ item.price }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        <!-- Totals Row -->
+                        <tr class="fw-bold" style="color:#4f46e5;">
+                            <td colspan="4" class="text-end">Total Value</td>
+                            <td class="text-end">${{ catalog_value|floatformat:2 }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted mt-4"><i class="bi bi-info-circle"></i> No items linked to this supplier yet.</p>
+            {% endif %}
+
+            <!-- Actions -->
+            <div class="d-flex gap-2 mt-4">
+                <a href="{% url 'suppliers:supplier_update' supplier.id %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-pencil"></i> Edit
+                </a>
+
+                {% if supplier.is_active %}
+                <a href="{% url 'suppliers:supplier_delete' supplier.id %}" class="btn text-white" style="background:#4f46e5;">
+                    <i class="bi bi-person-x"></i> Deactivate
+                </a>
+                {% else %}
+                <form method="post" action="{% url 'suppliers:supplier_reactivate' supplier.id %}">
+                    {% csrf_token %}
+                    <button class="btn btn-success"><i class="bi bi-arrow-counterclockwise"></i> Reactivate</button>
+                </form>
+                {% endif %}
+
+                <a href="{% url 'suppliers:supplier_list' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Back
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

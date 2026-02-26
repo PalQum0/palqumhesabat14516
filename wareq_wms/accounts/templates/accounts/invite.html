@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% load widget_tweaks %}
+{% block content %}
+<div class="container py-5">
+    <div class="card p-4" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+        <h3 class="fw-bold mb-4" style="color:var(--primary);">
+            <i class="bi bi-person-plus"></i> Invite Team Members
+        </h3>
+
+        <!-- Alerts -->
+        {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <!-- Invite Form -->
+        <form method="post" class="mb-4">
+            {% csrf_token %}
+
+            <!-- Email -->
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Email</label>
+                <div class="input-group">
+                    <span class="input-group-text" style="background:var(--primary); color:#fff; border-color:var(--primary);"><i class="bi bi-envelope"></i></span>
+                    {{ form.email|add_class:"form-control" }}
+                </div>
+                {% if form.email.errors %}
+                <div class="text-danger small mt-1">{{ form.email.errors|join:", " }}</div>
+                {% endif %}
+            </div>
+
+            <!-- Role -->
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Role</label>
+                {{ form.role|add_class:"form-select" }}
+                {% if form.role.errors %}
+                <div class="text-danger small mt-1">{{ form.role.errors|join:", " }}</div>
+                {% endif %}
+            </div>
+
+            <div class="d-grid">
+                <button type="submit" class="btn" style="background:var(--primary); color:#fff;">
+                    <i class="bi bi-send"></i> Send Invite
+                </button>
+            </div>
+        </form>
+
+        <!-- Pending Invites -->
+        <h5 class="fw-bold" style="color:var(--primary);"><i class="bi bi-hourglass-split"></i> Pending Invites</h5>
+        <div class="table-responsive mt-3">
+            <table class="table table-hover align-middle">
+                <thead style="background:#f1f5f9;">
+                    <tr>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Invited On</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for invite in invites %}
+                    <tr>
+                        <td>{{ invite.email }}</td>
+                        <td><span class="badge" style="background:#e2e8f0; color:#475569;">{{ invite.role|title }}</span></td>
+                        <td>{{ invite.created_at|date:"M d, Y" }}</td>
+                        <td>
+                            {% if invite.is_accepted %}
+                            <span class="badge" style="background:#dcfce7; color:#166534;">Accepted</span>
+                            {% else %}
+                            <span class="badge" style="background:#fef9c3; color:#854d0e;">Pending</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-muted text-center">No pending invites.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

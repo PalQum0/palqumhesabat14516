@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Quick Actions Bar -->
+    <div class="card mb-3" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;">
+        <div class="card-body py-3">
+            <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center">
+                <h5 class="mb-0 fw-semibold" style="color:#0f172a;">Quick Actions</h5>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{% url 'orders:order_create' %}" class="btn btn-danger btn-sm"><i class="bi bi-plus-circle"></i> New Order</a>
+                    <a href="{% url 'accounting:payment_voucher_create' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-journal-plus"></i> Payment Voucher</a>
+                    <a href="{% url 'accounting:financial_receipt_create' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-receipt"></i> Financial Receipt</a>
+                    <a href="{% url 'accounting:customer_statement' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-file-earmark-text"></i> Statements</a>
+                    <a href="{% url 'accounting:aging_report' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-bar-chart-line"></i> Aging</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Metric Cards -->
+    <div class="row g-3 mb-3 text-center">
+        <div class="col-md-3">
+            <a href="{% url 'orders:order_list' %}" class="text-decoration-none">
+                <div class="card p-3 h-100" style="background:#ffffff;border:1px solid #e2e8f0;border-left:4px solid #4f46e5;border-radius:8px;">
+                    <i class="bi bi-cart-check fs-3" style="color:#4f46e5;"></i>
+                    <h4 class="mt-2 mb-0" style="color:#0f172a;">{{ orders_count }}</h4>
+                    <small style="color:#64748b;">Orders</small>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a href="{% url 'customers:customer_list' %}" class="text-decoration-none">
+                <div class="card p-3 h-100" style="background:#ffffff;border:1px solid #e2e8f0;border-left:4px solid #0ea5e9;border-radius:8px;">
+                    <i class="bi bi-people fs-3" style="color:#0ea5e9;"></i>
+                    <h4 class="mt-2 mb-0" style="color:#0f172a;">{{ customers_count }}</h4>
+                    <small style="color:#64748b;">Customers</small>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a href="{% url 'suppliers:supplier_list' %}" class="text-decoration-none">
+                <div class="card p-3 h-100" style="background:#ffffff;border:1px solid #e2e8f0;border-left:4px solid #f59e0b;border-radius:8px;">
+                    <i class="bi bi-truck fs-3" style="color:#f59e0b;"></i>
+                    <h4 class="mt-2 mb-0" style="color:#0f172a;">{{ suppliers_count }}</h4>
+                    <small style="color:#64748b;">Suppliers</small>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a href="{% url 'inventory:item_list' %}" class="text-decoration-none">
+                <div class="card p-3 h-100" style="background:#ffffff;border:1px solid #e2e8f0;border-left:4px solid #10b981;border-radius:8px;">
+                    <i class="bi bi-box-seam fs-3" style="color:#10b981;"></i>
+                    <h4 class="mt-2 mb-0" style="color:#0f172a;">{{ items_count }}</h4>
+                    <small style="color:#64748b;">Items</small>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Chart -->
+    <div class="card mb-3" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;">
+        <div class="card-header fw-bold" style="color:var(--primary);background:#ffffff;border-bottom:1px solid #e2e8f0;">Sales / Expense / Profit (12 Months)</div>
+        <div class="card-body">
+            <canvas id="financeChart" height="100"></canvas>
+        </div>
+    </div>
+
+    <!-- Recent Orders & Recent Customers -->
+    <div class="row g-3">
+        <div class="col-md-6">
+            <div class="card h-100" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;">
+                <div class="card-header fw-bold" style="color:var(--primary);background:#ffffff;border-bottom:1px solid #e2e8f0;">Recent Orders</div>
+                <ul class="list-group list-group-flush">
+                    {% for order in recent_orders %}
+                    <li class="list-group-item d-flex justify-content-between" style="background:#ffffff;color:#0f172a;border-bottom:1px solid #f1f5f9;">
+                        <span>#{{ order.id }} - {{ order.order_type }}</span>
+                        <span>{{ order.status }}</span>
+                    </li>
+                    {% empty %}
+                    <li class="list-group-item" style="background:#ffffff;color:#94a3b8;">No recent orders</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;">
+                <div class="card-header fw-bold" style="color:var(--primary);background:#ffffff;border-bottom:1px solid #e2e8f0;">Recent Customers</div>
+                <ul class="list-group list-group-flush">
+                    {% for c in recent_customers %}
+                    <li class="list-group-item" style="background:#ffffff;color:#0f172a;border-bottom:1px solid #f1f5f9;">{{ c.name }} ({{ c.email }})</li>
+                    {% empty %}
+                    <li class="list-group-item" style="background:#ffffff;color:#94a3b8;">No recent customers</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const labels = {{ month_labels|safe }};
+    const sales = {{ sales_series|safe }};
+    const expense = {{ expense_series|safe }};
+    const profit = {{ profit_series|safe }};
+
+    new Chart(document.getElementById('financeChart'), {
+        type: 'bar',
+        data: {
+            labels,
+            datasets: [
+                { label: 'Sales', data: sales, backgroundColor: 'rgba(54, 162, 235, 0.7)' },
+                { label: 'Expenses', data: expense, backgroundColor: 'rgba(255, 206, 86, 0.7)' },
+                { label: 'Profit', data: profit, backgroundColor: 'rgba(16, 185, 129, 0.7)' },
+            ]
+        },
+        options: {
+            responsive: true,
+            animation: {
+                duration: 1200,
+                easing: 'easeOutQuart'
+            },
+            scales: {
+                x: { ticks: { color: '#64748b' }, grid: { color: '#e2e8f0' } },
+                y: { ticks: { color: '#64748b' }, grid: { color: '#e2e8f0' } }
+            },
+            plugins: {
+                legend: { labels: { color: '#0f172a' } }
+            }
+        }
+    });
+</script>
+{% endblock %}

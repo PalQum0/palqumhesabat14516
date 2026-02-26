@@ -1,0 +1,346 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'orders/orders.css' %}?v=3">
+<style>
+    /* Keep this page self-contained and clickable */
+    .page-orders-edit .cell-relative {
+        position: relative;
+    }
+
+    /* Live search dropdown pinned under the input */
+    .page-orders-edit .live-dropdown {
+        position: absolute;
+        max-height: 220px;
+        overflow-y: auto;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: .5rem;
+        z-index: 1050;
+    }
+
+    .page-orders-edit .live-dropdown .list-group-item {
+        background: #ffffff;
+        color: #0f172a;
+    }
+
+    .page-orders-edit .live-dropdown .list-group-item:hover {
+        background: #f1f5f9;
+        cursor: pointer;
+    }
+
+    /* Make sure nothing giant overlays the form */
+    .page-orders-edit .card,
+    .page-orders-edit .table-responsive {
+        position: relative;
+        z-index: 1;
+    }
+
+    /* Keep native item select visible as a reliable fallback */
+    .page-orders-edit .cell-relative select {
+        position: static;
+        display: block !important;
+        width: 100%;
+        height: auto;
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    /* Readability on light tables for this page */
+    .page-orders-edit .table,
+    .page-orders-edit .table * {
+        color: #0f172a !important;
+    }
+
+    /* Always show Django errors clearly */
+    .page-orders-edit .errorlist,
+    .page-orders-edit .errorlist li {
+        display: block !important;
+        color: #dc2626 !important;
+        font-size: 0.85rem;
+        margin: 0.25rem 0 0;
+        padding: 0;
+        list-style: none;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-orders-edit" style="background:#f8fafc;min-height:100vh;">
+    <div class="container py-5 d-flex justify-content-center">
+        <div class="card shadow-sm w-100" style="max-width:950px;background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;">
+            <div class="card-body p-5">
+                <h2 class="fw-bold mb-4 text-center" style="color:#0f172a;">
+                    {% if form.instance.pk %}
+                    <i class="bi bi-pencil-square" style="color:#4f46e5;"></i> Edit Order
+                    {% else %}
+                    <i class="bi bi-cart-plus" style="color:#4f46e5;"></i> New Order
+                    {% endif %}
+                </h2>
+
+                <form method="post" id="orderForm" novalidate>
+                    {% csrf_token %}
+                    {% if form.errors or formset.non_form_errors %}
+                    <div class="alert alert-danger">
+                        Please fix the highlighted order fields and try again.
+                        {{ form.non_field_errors }}
+                        {{ formset.non_form_errors }}
+                    </div>
+                    {% endif %}
+
+                    <!-- Basic Info -->
+                    <div class="row g-4">
+                        <div class="col-md-6">{{ form.order_type }}</div>
+                        {% if form.instance.pk %}
+                        <div class="col-md-6">{{ form.status }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="row g-4 mt-2">
+                        <div class="col-md-6">{{ form.customer }}</div>
+                        <div class="col-md-6">{{ form.supplier }}</div>
+                    </div>
+
+                    <!-- Items -->
+                    <h4 class="mt-5 mb-3" style="color:#4f46e5;"><i class="bi bi-box-seam"></i> Order Items</h4>
+                    {{ formset.management_form }}
+
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0" id="orderItemsTable" style="border:1px solid #e2e8f0;border-radius:8px;">
+                            <thead>
+                                <tr style="border-bottom:2px solid #e2e8f0;">
+                                    <th style="color:#4f46e5;">Item</th>
+                                    <th class="text-center" style="color:#4f46e5;">Unit</th>
+                                    <th class="text-center" style="color:#4f46e5;">Qty</th>
+                                    <th class="text-center" style="color:#4f46e5;">Base Qty</th>
+                                    <th class="text-end" style="color:#4f46e5;">Price</th>
+                                    <th class="text-end" style="color:#4f46e5;">Total</th>
+                                    <th class="text-center" style="color:#4f46e5;">Delete</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for f in formset %}
+                                <tr>
+                                    <td class="cell-relative">
+                                        <input type="text" class="form-control item-search mb-2"
+                                            placeholder="Search item..." data-input-id="{{ f.item.id_for_label }}"
+                                            autocomplete="off" style="border-color:#e2e8f0;">
+                                        {{ f.item }}
+                                        {{ f.item.errors }}
+                                    </td>
+                                    <td class="text-center unit-field">{{ f.unit }}{{ f.unit.errors }}</td>
+                                    <td class="text-center">{{ f.quantity }}{{ f.quantity.errors }}</td>
+                                    <td class="text-center row-base-qty">0</td>
+                                    <td class="price-field text-end">{{ f.price }}{{ f.price.errors }}</td>
+                                    <td class="row-total fw-semibold text-end">$0.00</td>
+                                    <td class="text-center">{{ f.DELETE }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th colspan="5" class="text-end">Grand Total</th>
+                                    <th id="grandTotal" class="fw-bold text-end" style="color:#059669;">$0.00</th>
+                                    <th></th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    <!-- Submit -->
+                    <div class="d-grid mt-5">
+                        <button type="submit" class="btn btn-lg rounded-pill text-white" style="background:#4f46e5;">
+                            <i class="bi bi-check-circle"></i> Save Order
+                        </button>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (function () {
+        // ---------- Helpers ----------
+        function closeAllDropdowns() { document.querySelectorAll(".live-dropdown").forEach(dd => dd.remove()); }
+
+        // Close dropdown when clicking outside the item cell
+        document.addEventListener("click", e => { if (!e.target.closest(".cell-relative")) closeAllDropdowns(); });
+
+        // Close on resize/scroll/Esc
+        window.addEventListener("resize", closeAllDropdowns, { passive: true });
+        document.addEventListener("scroll", closeAllDropdowns, { passive: true });
+        document.querySelectorAll(".page-orders-edit .table-responsive")
+            .forEach(el => el.addEventListener("scroll", closeAllDropdowns, { passive: true }));
+        document.addEventListener("keydown", e => { if (e.key === "Escape") closeAllDropdowns(); });
+
+        // ---------- Live Item Search ----------
+        document.querySelectorAll(".item-search").forEach(input => {
+            input.addEventListener("input", onType);
+            input.addEventListener("focus", onType);
+
+            function onType() {
+                const q = this.value.trim();
+                const hiddenInputId = this.dataset.inputId;
+                const hostCell = this.closest(".cell-relative");
+
+                closeAllDropdowns();
+                if (q.length < 2) return;
+
+                fetch(`/orders/search-items/?q=${encodeURIComponent(q)}`)
+                    .then(res => res.json())
+                    .then(items => {
+                        if (!items || !items.length) return;
+
+                        const dd = document.createElement("ul");
+                        dd.className = "list-group live-dropdown";
+                        dd.addEventListener("click", e => e.stopPropagation());
+
+                        // robust position – works inside scrollable .table-responsive
+                        const inputRect = this.getBoundingClientRect();
+                        const hostRect = hostCell.getBoundingClientRect();
+                        dd.style.width = inputRect.width + "px";
+                        dd.style.left = (inputRect.left - hostRect.left) + "px";
+                        dd.style.top = (inputRect.bottom - hostRect.top + 4) + "px";
+
+                        items.forEach(item => {
+                            const li = document.createElement("li");
+                            li.className = "list-group-item list-group-item-action";
+                            li.textContent = `${item.name} ($${Number(item.price).toFixed(2)})`;
+                            li.onclick = () => {
+                                const hidden = document.getElementById(hiddenInputId);
+                                if (hidden) hidden.value = item.id;
+                                input.value = item.name;
+
+                                const priceInput = input.closest("tr").querySelector(".price-field input");
+                                if (priceInput) priceInput.value = Number(item.price).toFixed(2);
+
+                                const unitSelect = input.closest("tr").querySelector(".unit-field select");
+                                if (unitSelect) {
+                                    unitSelect.innerHTML = "";
+                                    const units = item.units || [];
+                                    const appendOption = (id, name, factor, unitPrice) => {
+                                        const opt = document.createElement("option");
+                                        opt.value = id;
+                                        opt.textContent = name;
+                                        opt.dataset.factor = factor;
+                                        opt.dataset.price = unitPrice;
+                                        unitSelect.appendChild(opt);
+                                    };
+
+                                    if (item.base_unit && !units.some(u => u.id === item.base_unit.id)) {
+                                        appendOption(item.base_unit.id, item.base_unit.name + " (Base)", 1, Number(item.price).toFixed(2));
+                                    }
+                                    units.forEach(u => appendOption(u.id, `${u.name} (x${u.factor})`, u.factor, Number(u.unit_price).toFixed(2)));
+
+                                    if (unitSelect.options.length > 0) {
+                                        unitSelect.selectedIndex = 0;
+                                        const selected = unitSelect.options[0];
+                                        if (priceInput) priceInput.value = Number(selected.dataset.price || item.price).toFixed(2);
+                                    }
+                                }
+
+                                dd.remove();
+                                updateTotals();
+                            };
+                            dd.appendChild(li);
+                        });
+
+                        hostCell.appendChild(dd);
+                    })
+                    .catch(() => { });
+            }
+        });
+
+        // ---------- Totals ----------
+        function updateTotals() {
+            let grand = 0;
+            document.querySelectorAll("#orderItemsTable tbody tr").forEach(row => {
+                const qty = parseFloat(row.querySelector("input[name$='quantity']")?.value) || 0;
+                const price = parseFloat(row.querySelector("input[name$='price']")?.value) || 0;
+                const unitSel = row.querySelector(".unit-field select");
+                const factor = parseFloat(unitSel?.selectedOptions?.[0]?.dataset?.factor || 1) || 1;
+                const baseQty = qty * factor;
+                const total = qty * price;
+                const baseCell = row.querySelector(".row-base-qty");
+                if (baseCell) baseCell.textContent = Number(baseQty).toFixed(2).replace(/\.00$/, "");
+                const cell = row.querySelector(".row-total");
+                if (cell) cell.textContent = `$${total.toFixed(2)}`;
+                grand += total;
+            });
+            const gt = document.getElementById("grandTotal");
+            if (gt) gt.textContent = `$${grand.toFixed(2)}`;
+        }
+        document.querySelectorAll("input[name$='quantity'], input[name$='price'], select[name$='unit']")
+            .forEach(i => i.addEventListener("input", updateTotals));
+        document.querySelectorAll("select[name$='unit']")
+            .forEach(s => s.addEventListener("change", () => {
+                const row = s.closest("tr");
+                const priceInput = row?.querySelector(".price-field input");
+                const selected = s.selectedOptions?.[0];
+                if (priceInput && selected?.dataset?.price) {
+                    priceInput.value = Number(selected.dataset.price).toFixed(2);
+                }
+                updateTotals();
+            }));
+
+        // ---------- Submit Guard ----------
+        const orderForm = document.getElementById("orderForm");
+        if (orderForm) {
+            orderForm.addEventListener("submit", function (e) {
+                let hasAnyLine = false;
+                let lineError = "";
+
+                document.querySelectorAll("#orderItemsTable tbody tr").forEach((row, idx) => {
+                    const itemSel = row.querySelector("select[name$='-item']");
+                    const searchInput = row.querySelector(".item-search");
+                    const qtyInput = row.querySelector("input[name$='quantity']");
+                    const priceInput = row.querySelector("input[name$='price']");
+
+                    const searchText = (searchInput?.value || "").trim();
+                    const qtyText = (qtyInput?.value || "").trim();
+                    const priceText = (priceInput?.value || "").trim();
+
+                    // If user typed search but didn't pick from dropdown, try best match automatically.
+                    if (itemSel && !itemSel.value && searchText) {
+                        const searchLower = searchText.toLowerCase();
+                        const options = Array.from(itemSel.options || []);
+                        const exact = options.find(o => o.value && o.text.trim().toLowerCase() === searchLower);
+                        const partial = options.find(o => o.value && o.text.toLowerCase().includes(searchLower));
+                        const chosen = exact || partial;
+                        if (chosen) {
+                            itemSel.value = chosen.value;
+                        }
+                    }
+
+                    const hasLineData = Boolean(
+                        (itemSel && itemSel.value) || searchText || qtyText || priceText
+                    );
+                    if (hasLineData) {
+                        hasAnyLine = true;
+                    }
+
+                    if (hasLineData && (!itemSel || !itemSel.value)) {
+                        lineError = `Line ${idx + 1}: please select a valid item from the Item dropdown.`;
+                    }
+                });
+
+                if (!hasAnyLine) {
+                    e.preventDefault();
+                    alert("Please add at least one item line before saving.");
+                    return;
+                }
+
+                if (lineError) {
+                    e.preventDefault();
+                    alert(lineError);
+                }
+            });
+        }
+        updateTotals();
+    })();
+</script>
+{% endblock %}

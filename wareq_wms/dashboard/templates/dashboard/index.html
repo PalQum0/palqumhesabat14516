@@ -1,0 +1,275 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-5">
+    <!-- Hero Header -->
+    <div class="mb-5 p-4 bg-white rounded-4 shadow-sm d-flex justify-content-between align-items-center" style="border:1px solid #e2e8f0;">
+        <div>
+            <h3 class="fw-bold" style="color:var(--primary);">Welcome back, {{ user.username }}</h3>
+            <p class="text-muted mb-1">Role: {{ user.role|default:"User" }}</p>
+            <p class="text-muted mb-0">Today: {{ now|date:"l, F j, Y" }}</p>
+        </div>
+        <div class="d-flex align-items-center">
+            <form class="me-3 d-flex" method="get" action="{% url 'orders:order_list' %}">
+                <input type="text" name="q" class="form-control bg-white" style="border-color:#cbd5e1; min-width:200px;"
+                    placeholder="Search orders...">
+                <button type="submit" class="btn btn-danger ms-2"><i class="bi bi-search"></i></button>
+            </form>
+            <a href="{% url 'orders:order_create' %}" class="btn btn-danger me-2">
+                <i class="bi bi-cart-plus"></i> New Order
+            </a>
+            <a href="{% url 'customers:customer_create' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-person-plus"></i> Add Customer
+            </a>
+            <span class="ms-3 position-relative">
+                <i class="bi bi-bell-fill fs-4" style="color:var(--primary);"></i>
+                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                    3
+                </span>
+            </span>
+        </div>
+    </div>
+
+    <!-- Stat Cards -->
+    <div class="row g-4 mb-5 text-center">
+        <div class="col-md-3">
+            <div class="p-4 bg-white shadow-sm rounded-4 border" style="border-color:#e2e8f0 !important;">
+                <i class="bi bi-box-seam display-5 mb-2" style="color:var(--primary);"></i>
+                <h2 class="fw-bold">{{ stats.items_count }}</h2>
+                <p class="mb-1">Items</p>
+                <small class="text-success">+3% vs last week</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="p-4 bg-white shadow-sm rounded-4 border" style="border-color:#e2e8f0 !important;">
+                <i class="bi bi-people-fill display-5 mb-2" style="color:var(--primary);"></i>
+                <h2 class="fw-bold">{{ stats.customers_count }}</h2>
+                <p class="mb-1">Customers</p>
+                <small class="text-danger">-1% vs last month</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="p-4 bg-white shadow-sm rounded-4 border" style="border-color:#e2e8f0 !important;">
+                <i class="bi bi-truck display-5 mb-2" style="color:var(--primary);"></i>
+                <h2 class="fw-bold">{{ stats.suppliers_count }}</h2>
+                <p class="mb-1">Suppliers</p>
+                <small class="text-success">+8% YTD</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="p-4 bg-white shadow-sm rounded-4 border" style="border-color:#e2e8f0 !important;">
+                <i class="bi bi-cart-check-fill display-5 mb-2" style="color:var(--primary);"></i>
+                <h2 class="fw-bold">{{ stats.orders_count }}</h2>
+                <p class="mb-1">Orders</p>
+                <small class="text-success">+15% this month</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Orders Overview -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-8">
+            <div class="card bg-white shadow-sm rounded-4 border" style="border-color:#e2e8f0 !important;">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <h5 class="fw-bold mb-3" style="color:var(--primary);"><i class="bi bi-bar-chart"></i> Orders Overview</h5>
+                        <select class="form-select bg-white" style="width:150px; border-color:#cbd5e1;">
+                            <option>This Month</option>
+                            <option>This Year</option>
+                        </select>
+                    </div>
+                    <canvas id="ordersChart" height="150"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-white shadow-sm rounded-4 border" style="border-color:#e2e8f0 !important;">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3" style="color:var(--primary);"><i class="bi bi-pie-chart"></i> Top Items</h5>
+                    <canvas id="itemsChart" height="150"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Orders -->
+    <div class="card shadow-sm mb-5 bg-white border rounded-4" style="border-color:#e2e8f0 !important;">
+        <div class="card-body">
+            <h5 class="fw-bold mb-3" style="color:var(--primary);"><i class="bi bi-clock-history"></i> Recent Orders</h5>
+            <div class="table-responsive">
+                <table class="table table-striped align-middle mb-0">
+                    <thead style="background:#f1f5f9;">
+                        <tr>
+                            <th>ID</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                            <th>Customer</th>
+                            <th>Date</th>
+                            <th>Value</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in recent_orders %}
+                        <tr>
+                            <td>#{{ order.id }}</td>
+                            <td>
+                                {% if order.order_type == "SALE" %}
+                                <span class="badge bg-success"><i class="bi bi-arrow-up-circle"></i> Sale</span>
+                                {% else %}
+                                <span class="badge bg-info"><i class="bi bi-arrow-down-circle"></i> Purchase</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if order.status == "PENDING" %}
+                                <span class="badge bg-warning text-dark">Pending</span>
+                                {% elif order.status == "COMPLETED" %}
+                                <span class="badge bg-success">Completed</span>
+                                {% else %}
+                                <span class="badge bg-danger">Cancelled</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ order.customer|default:"-" }}</td>
+                            <td>{{ order.created_at|date:"M d, Y" }}</td>
+                            <td>${{ order.total|default:"0.00" }}</td>
+                            <td>
+                                <a href="{% url 'orders:order_detail' order.id %}"
+                                    class="btn btn-sm btn-outline-secondary me-1">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                {% if order.status == "COMPLETED" %}
+                                <a href="{% url 'orders:order_invoice' order.id %}"
+                                    class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-receipt"></i>
+                                </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted">No recent orders.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Row -->
+    <div class="row g-4">
+        <!-- Activity Timeline -->
+        <div class="col-md-8">
+            <div class="card bg-white shadow-sm rounded-4 border p-4" style="border-color:#e2e8f0 !important;">
+                <h5 class="fw-bold mb-3" style="color:var(--primary);"><i class="bi bi-activity"></i> Activity Timeline</h5>
+                <ul class="list-unstyled">
+                    <li class="mb-3"><i class="bi bi-check-circle-fill text-success me-2"></i> Admin Jacob completed
+                        Order
+                        #123 (2h ago)</li>
+                    <li class="mb-3"><i class="bi bi-exclamation-triangle-fill text-warning me-2"></i> Low stock alert
+                        for
+                        "Laptops"</li>
+                    <li class="mb-3"><i class="bi bi-person-plus-fill me-2" style="color:var(--primary);"></i> New customer added: John
+                        Doe</li>
+                </ul>
+            </div>
+        </div>
+        <!-- Alerts -->
+        <div class="col-md-4">
+            <div class="card bg-white shadow-sm rounded-4 border p-4" style="border-color:#e2e8f0 !important;">
+                <h5 class="fw-bold mb-3" style="color:var(--primary);"><i class="bi bi-bell"></i> Alerts</h5>
+                <ul class="list-unstyled mb-0">
+                    <li class="d-flex align-items-center justify-content-between mb-3">
+                        <div>
+                            <i class="bi bi-x-circle-fill text-danger me-2"></i>
+                            <span class="badge bg-danger me-2">Critical</span>
+                            Backup failed yesterday
+                        </div>
+                        <button class="btn btn-sm btn-outline-secondary">View</button>
+                    </li>
+                    <li class="d-flex align-items-center justify-content-between mb-3">
+                        <div>
+                            <i class="bi bi-exclamation-circle-fill text-warning me-2"></i>
+                            <span class="badge bg-warning text-dark me-2">Warning</span>
+                            Storage at 75%
+                        </div>
+                        <button class="btn btn-sm btn-outline-secondary">Resolve</button>
+                    </li>
+                    <li class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <i class="bi bi-info-circle-fill text-info me-2"></i>
+                            <span class="badge bg-info me-2">Info</span>
+                            System running smoothly
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="mt-5">
+        <h5 class="fw-bold mb-3" style="color:var(--primary);"><i class="bi bi-lightning"></i> Quick Actions</h5>
+        <div class="row g-3 text-center">
+            <div class="col-md-3">
+                <a href="{% url 'inventory:item_create' %}"
+                    class="btn btn-outline-secondary w-100 p-4 rounded-4 border" style="border-color:#e2e8f0 !important;">
+                    <i class="bi bi-box"></i><br>Add Item
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a href="{% url 'suppliers:supplier_create' %}"
+                    class="btn btn-outline-secondary w-100 p-4 rounded-4 border" style="border-color:#e2e8f0 !important;">
+                    <i class="bi bi-truck"></i><br>Add Supplier
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a href="{% url 'orders:order_report' %}"
+                    class="btn btn-outline-secondary w-100 p-4 rounded-4 border" style="border-color:#e2e8f0 !important;">
+                    <i class="bi bi-file-earmark-text"></i><br>Orders Report
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a href="{% url 'inventory:stock_report' %}"
+                    class="btn btn-outline-secondary w-100 p-4 rounded-4 border" style="border-color:#e2e8f0 !important;">
+                    <i class="bi bi-bar-chart-line"></i><br>Stock Report
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ordersCtx = document.getElementById('ordersChart').getContext('2d');
+    new Chart(ordersCtx, {
+        type: 'line',
+        data: {
+            labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+            datasets: [{
+                label: 'Orders',
+                data: [12, 19, 8, 15, 22, 30],
+                borderColor: '#4f46e5',
+                backgroundColor: 'rgba(79,70,229,0.2)',
+                tension: 0.3,
+                fill: true
+            }]
+        },
+        options: { plugins: { legend: { labels: { color: '#0f172a' } } }, scales: { x: { ticks: { color: '#64748b' } }, y: { ticks: { color: '#64748b' } } } }
+    });
+
+    const itemsCtx = document.getElementById('itemsChart').getContext('2d');
+    new Chart(itemsCtx, {
+        type: 'bar',
+        data: {
+            labels: ['Laptops', 'Keyboards', 'Monitors', 'Chairs', 'Desks'],
+            datasets: [{
+                label: 'Top Items',
+                data: [25, 18, 12, 9, 6],
+                backgroundColor: ['#4f46e5', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6']
+            }]
+        },
+        options: { plugins: { legend: { labels: { color: '#0f172a' } } }, scales: { x: { ticks: { color: '#64748b' } }, y: { ticks: { color: '#64748b' } } } }
+    });
+</script>
+{% endblock %}

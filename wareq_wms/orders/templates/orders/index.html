@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'orders/orders.css' %}?v=1">
+{% endblock %}
+
+{% block content %}
+<div class="page-orders-dashboard" style="background:#f8fafc;min-height:100vh;">
+    <div class="container py-5">
+        <h2 class="fw-bold mb-4 text-center" style="color:#0f172a;">
+            <i class="bi bi-cart-check-fill" style="color:#4f46e5;"></i> Orders Dashboard
+        </h2>
+
+        <!-- Stats Row -->
+        <div class="row g-4 mb-4 text-center">
+            <div class="col-md-3">
+                <a href="?status=SALE" class="text-decoration-none">
+                    <div class="card p-4 shadow-sm" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;">
+                        <i class="bi bi-arrow-up-circle display-6 mb-2" style="color:#059669;"></i>
+                        <h2 class="fw-bold" style="color:#0f172a;">{{ sales_count }}</h2>
+                        <p class="mb-0" style="color:#64748b;">Sales Orders</p>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a href="?status=PURCHASE" class="text-decoration-none">
+                    <div class="card p-4 shadow-sm" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;">
+                        <i class="bi bi-arrow-down-circle display-6 mb-2" style="color:#3b82f6;"></i>
+                        <h2 class="fw-bold" style="color:#0f172a;">{{ purchase_count }}</h2>
+                        <p class="mb-0" style="color:#64748b;">Purchase Orders</p>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a href="?status=PENDING" class="text-decoration-none">
+                    <div class="card p-4 shadow-sm" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;">
+                        <i class="bi bi-hourglass-split display-6 mb-2" style="color:#f59e0b;"></i>
+                        <h2 class="fw-bold" style="color:#0f172a;">{{ pending_count }}</h2>
+                        <p class="mb-0" style="color:#64748b;">Pending</p>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a href="?status=COMPLETED" class="text-decoration-none">
+                    <div class="card p-4 shadow-sm" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;">
+                        <i class="bi bi-check2-circle display-6 mb-2" style="color:#4f46e5;"></i>
+                        <h2 class="fw-bold" style="color:#0f172a;">{{ completed_count }}</h2>
+                        <p class="mb-0" style="color:#64748b;">Completed</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Recent Orders Table -->
+        <div class="card shadow-sm" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;">
+            <div class="card-body table-responsive">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0" style="color:#4f46e5;">
+                        <i class="bi bi-list-ul"></i> Recent Orders
+                    </h5>
+                    <a href="{% url 'orders:order_create' %}" class="btn btn-sm text-white" style="background:#4f46e5;">
+                        <i class="bi bi-cart-plus"></i> New Order
+                    </a>
+                </div>
+
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr style="border-bottom:2px solid #e2e8f0;">
+                            <th style="color:#4f46e5;">#</th>
+                            <th style="color:#4f46e5;">Type</th>
+                            <th style="color:#4f46e5;">Status</th>
+                            <th style="color:#4f46e5;">Customer / Supplier</th>
+                            <th style="color:#4f46e5;">Total</th>
+                            <th style="color:#4f46e5;">Date</th>
+                            <th style="color:#4f46e5;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in recent_orders %}
+                        <tr>
+                            <td>#{{ order.id }}</td>
+                            <td>
+                                {% if order.order_type == "SALE" %}
+                                <span class="badge" style="background:#d1fae5;color:#065f46;">Sale</span>
+                                {% else %}
+                                <span class="badge" style="background:#dbeafe;color:#1e40af;">Purchase</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if order.status == "COMPLETED" %}
+                                <span class="badge" style="background:#d1fae5;color:#065f46;">Completed</span>
+                                {% elif order.status == "PENDING" %}
+                                <span class="badge" style="background:#fef3c7;color:#92400e;">Pending</span>
+                                {% elif order.status == "PROCESSING" %}
+                                <span class="badge" style="background:#dbeafe;color:#1e40af;">Processing</span>
+                                {% else %}
+                                <span class="badge" style="background:#e2e8f0;color:#475569;">Cancelled</span>
+                                {% endif %}
+                            </td>
+                            <td>{% if order.order_type == "SALE" %}{{ order.customer|default:"-" }}{% else %}{{
+                                order.supplier|default:"-" }}{% endif %}</td>
+                            <td>${{ order.total_amount|floatformat:2 }}</td>
+                            <td>{{ order.created_at|date:"M d, Y" }}</td>
+                            <td>
+                                <a href="{% url 'orders:order_detail' order.id %}" class="btn btn-sm" style="border:1px solid #4f46e5;color:#4f46e5;"
+                                    data-bs-toggle="tooltip" title="View Order">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted">No recent orders.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(el => new bootstrap.Tooltip(el));
+</script>
+{% endblock %}

@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+
+<!-- Hero Section -->
+<section class="hero-section text-center py-5">
+    <div class="container py-5">
+        <img src="{% static 'images/palqum-icon.png' %}" alt="PalQum Logo"
+            class="img-fluid mb-4 hero-logo" style="max-width:180px; filter: brightness(10);">
+        <h1 class="display-4 fw-bold text-white mb-3">Welcome to PalQum</h1>
+        <p class="lead mb-4" style="color: rgba(255,255,255,0.85); max-width: 600px; margin: 0 auto;">
+            A modern, powerful, and scalable Warehouse Management System.
+        </p>
+        <a href="{% url 'accounts:register' %}" class="btn btn-lg px-5 py-3" style="background:#ffffff;color:#4f46e5;font-weight:600;border-radius:12px;">
+            <i class="bi bi-person-plus-fill"></i> Get Started Free
+        </a>
+    </div>
+</section>
+
+<!-- Carousel -->
+<section class="py-5" style="background: var(--bg-body);">
+    <div class="container">
+        <div id="mainCarousel" class="carousel slide shadow rounded-3 overflow-hidden" data-bs-ride="carousel">
+            <div class="carousel-indicators">
+                <button type="button" data-bs-target="#mainCarousel" data-bs-slide-to="0" class="active"></button>
+                <button type="button" data-bs-target="#mainCarousel" data-bs-slide-to="1"></button>
+                <button type="button" data-bs-target="#mainCarousel" data-bs-slide-to="2"></button>
+                <button type="button" data-bs-target="#mainCarousel" data-bs-slide-to="3"></button>
+                <button type="button" data-bs-target="#mainCarousel" data-bs-slide-to="4"></button>
+            </div>
+            <div class="carousel-inner">
+                <div class="carousel-item active">
+                    <img src="{% static 'images/carousel_inventory.jpeg' %}" class="d-block w-100 carousel-img" alt="Inventory">
+                    <div class="carousel-caption d-none d-md-block rounded p-2" style="background:rgba(79,70,229,0.85);">
+                        <h5><i class="bi bi-box-seam"></i> Smart Inventory</h5>
+                        <p class="mb-0">Track stock in real-time with accuracy.</p>
+                    </div>
+                </div>
+                <div class="carousel-item">
+                    <img src="{% static 'images/carousel_orders.webp' %}" class="d-block w-100 carousel-img" alt="Orders">
+                    <div class="carousel-caption d-none d-md-block rounded p-2" style="background:rgba(79,70,229,0.85);">
+                        <h5><i class="bi bi-cart-check-fill"></i> Fast Orders</h5>
+                        <p class="mb-0">Manage sales & purchase orders effortlessly.</p>
+                    </div>
+                </div>
+                <div class="carousel-item">
+                    <img src="{% static 'images/carousel_dashboard.jpg' %}" class="d-block w-100 carousel-img" alt="Dashboard">
+                    <div class="carousel-caption d-none d-md-block rounded p-2" style="background:rgba(79,70,229,0.85);">
+                        <h5><i class="bi bi-bar-chart-line-fill"></i> Powerful Dashboard</h5>
+                        <p class="mb-0">Visualize KPIs and performance instantly.</p>
+                    </div>
+                </div>
+                <div class="carousel-item">
+                    <img src="{% static 'images/carousel_customers.webp' %}" class="d-block w-100 carousel-img" alt="Customers">
+                    <div class="carousel-caption d-none d-md-block rounded p-2" style="background:rgba(79,70,229,0.85);">
+                        <h5><i class="bi bi-people-fill"></i> Customer Management</h5>
+                        <p class="mb-0">Track customer accounts & order history.</p>
+                    </div>
+                </div>
+                <div class="carousel-item">
+                    <img src="{% static 'images/carousel_suppliers.webp' %}" class="d-block w-100 carousel-img" alt="Suppliers">
+                    <div class="carousel-caption d-none d-md-block rounded p-2" style="background:rgba(79,70,229,0.85);">
+                        <h5><i class="bi bi-truck"></i> Supplier Integration</h5>
+                        <p class="mb-0">Manage supplier records & streamline sourcing.</p>
+                    </div>
+                </div>
+            </div>
+            <button class="carousel-control-prev" type="button" data-bs-target="#mainCarousel" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon" style="background-color:var(--primary);border-radius:50%;padding:12px;"></span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#mainCarousel" data-bs-slide="next">
+                <span class="carousel-control-next-icon" style="background-color:var(--primary);border-radius:50%;padding:12px;"></span>
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5" id="features" style="background:#ffffff;">
+    <div class="container">
+        <h2 class="text-center fw-bold mb-2" style="color:var(--primary);">Core Features</h2>
+        <p class="text-center text-muted mb-5">Everything you need to manage your warehouse efficiently</p>
+        <div class="row g-4 text-center">
+            <div class="col-md-4">
+                <a href="{% url 'inventory:item_list' %}" class="text-decoration-none">
+                    <div class="card feature-card h-100 p-4">
+                        <div class="icon"><i class="bi bi-box-seam display-5"></i></div>
+                        <h5 class="fw-bold" style="color:var(--text-primary);">Inventory</h5>
+                        <p class="text-muted">Add, update, and track items with ease.</p>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="{% url 'orders:order_list' %}" class="text-decoration-none">
+                    <div class="card feature-card h-100 p-4">
+                        <div class="icon"><i class="bi bi-cart-check-fill display-5"></i></div>
+                        <h5 class="fw-bold" style="color:var(--text-primary);">Orders</h5>
+                        <p class="text-muted">Create sales and purchase orders fast.</p>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="{% url 'dashboard:index' %}" class="text-decoration-none">
+                    <div class="card feature-card h-100 p-4">
+                        <div class="icon"><i class="bi bi-graph-up-arrow display-5"></i></div>
+                        <h5 class="fw-bold" style="color:var(--text-primary);">Dashboard</h5>
+                        <p class="text-muted">Real-time KPIs & performance analytics.</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+        <div class="row g-4 text-center mt-2">
+            <div class="col-md-6">
+                <a href="{% url 'suppliers:supplier_list' %}" class="text-decoration-none">
+                    <div class="card feature-card h-100 p-4">
+                        <div class="icon"><i class="bi bi-truck display-5"></i></div>
+                        <h5 class="fw-bold" style="color:var(--text-primary);">Suppliers</h5>
+                        <p class="text-muted">Manage supplier records & purchase sources.</p>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-6">
+                <a href="{% url 'customers:customer_list' %}" class="text-decoration-none">
+                    <div class="card feature-card h-100 p-4">
+                        <div class="icon"><i class="bi bi-people-fill display-5"></i></div>
+                        <h5 class="fw-bold" style="color:var(--text-primary);">Customers</h5>
+                        <p class="text-muted">Track customer accounts & order history.</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="py-5 text-center" style="background: var(--bg-body);">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class="card stat-card border-left-primary p-4">
+                    <i class="bi bi-box-seam display-6 mb-2" style="color:var(--primary);"></i>
+                    <h2 class="fw-bold">{{ stats.items_count }}</h2>
+                    <p class="text-muted mb-0">Items Managed</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card border-left-success p-4">
+                    <i class="bi bi-cart-check-fill display-6 mb-2" style="color:var(--success);"></i>
+                    <h2 class="fw-bold">{{ stats.orders_count }}</h2>
+                    <p class="text-muted mb-0">Orders Processed</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card border-left-info p-4">
+                    <i class="bi bi-people-fill display-6 mb-2" style="color:var(--info);"></i>
+                    <h2 class="fw-bold">{{ stats.customers_count }}</h2>
+                    <p class="text-muted mb-0">Customers</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card border-left-warning p-4">
+                    <i class="bi bi-truck display-6 mb-2" style="color:var(--warning);"></i>
+                    <h2 class="fw-bold">{{ stats.suppliers_count }}</h2>
+                    <p class="text-muted mb-0">Suppliers</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials -->
+<section class="py-5 text-center" style="background:#ffffff;">
+    <div class="container">
+        <h2 class="fw-bold mb-2" style="color:var(--primary);">What Our Clients Say</h2>
+        <p class="text-muted mb-5">Trusted by businesses worldwide</p>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card testimonial-card h-100 p-4">
+                    <p class="mb-3">"PalQum simplified our inventory tracking. We saved hours every week!"</p>
+                    <h6 style="color:var(--primary);"><i class="bi bi-person-circle"></i> Sarah M.</h6>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card testimonial-card h-100 p-4">
+                    <p class="mb-3">"The dashboard analytics are a game changer for warehouse operations."</p>
+                    <h6 style="color:var(--primary);"><i class="bi bi-person-circle"></i> Ahmed K.</h6>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card testimonial-card h-100 p-4">
+                    <p class="mb-3">"Finally, a WMS system that looks modern and is easy to use."</p>
+                    <h6 style="color:var(--primary);"><i class="bi bi-person-circle"></i> David L.</h6>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Pricing -->
+<section class="py-5 text-center" id="pricing" style="background: var(--bg-body);">
+    <div class="container">
+        <h2 class="fw-bold mb-2" style="color:var(--primary);">Pricing Plans</h2>
+        <p class="text-muted mb-5">Simple, transparent pricing for every business</p>
+        <div class="row g-4 justify-content-center">
+            <div class="col-md-3">
+                <div class="card pricing-card h-100 p-4">
+                    <i class="bi bi-lightning-charge fs-2 mb-2" style="color:var(--primary);"></i>
+                    <h5 class="fw-bold">Starter</h5>
+                    <h2 class="fw-bold" style="color:var(--primary);">$9</h2>
+                    <p class="text-muted">Small businesses</p>
+                    <a href="#" class="btn btn-outline-primary w-100">Choose</a>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card pricing-card featured h-100 p-4" style="transform: scale(1.03);">
+                    <span class="badge bg-primary mb-2" style="background:var(--primary)!important;color:#fff!important;">Most Popular</span>
+                    <i class="bi bi-stars fs-2 mb-2" style="color:var(--primary);"></i>
+                    <h5 class="fw-bold">Pro</h5>
+                    <h2 class="fw-bold" style="color:var(--primary);">$29</h2>
+                    <p class="text-muted">Growing warehouses</p>
+                    <a href="#" class="btn btn-primary w-100" style="background:var(--primary);border-color:var(--primary);">Choose</a>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card pricing-card h-100 p-4">
+                    <i class="bi bi-gem fs-2 mb-2" style="color:var(--primary);"></i>
+                    <h5 class="fw-bold">Enterprise</h5>
+                    <h2 class="fw-bold" style="color:var(--primary);">$99</h2>
+                    <p class="text-muted">Large organizations</p>
+                    <a href="#" class="btn btn-outline-primary w-100">Choose</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="py-5 text-center text-white" style="background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%);">
+    {% if user.is_authenticated %}
+    <h2 class="fw-bold">Welcome back, {{ user.username }}!</h2>
+    <p class="mb-4" style="color:rgba(255,255,255,0.85);">Access your dashboard to manage your warehouse.</p>
+    <a href="{% url 'dashboard:index' %}" class="btn btn-light btn-lg px-4">
+        <i class="bi bi-speedometer2"></i> Go to Dashboard
+    </a>
+    {% else %}
+    <h2 class="fw-bold">Boost Your Warehouse Efficiency Today!</h2>
+    <p class="mb-4" style="color:rgba(255,255,255,0.85);">Join hundreds of businesses already using PalQum.</p>
+    <a href="{% url 'accounts:register' %}" class="btn btn-light btn-lg px-4">
+        <i class="bi bi-person-plus-fill"></i> Sign Up Now
+    </a>
+    {% endif %}
+</section>
+
+{% endblock %}
+

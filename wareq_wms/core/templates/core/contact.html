@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% load widget_tweaks %}
+{% block content %}
+<div class="container py-5">
+    <h2 class="fw-bold mb-4 text-center" style="color:var(--primary);">
+        <i class="bi bi-envelope-fill"></i> Contact Us
+    </h2>
+
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} text-center">
+        {{ message }}
+    </div>
+    {% endfor %}
+
+    <div class="row g-5 align-items-start">
+        <!-- Contact Form -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm p-4 rounded-4" style="background:#ffffff;border:1px solid #e2e8f0;">
+                <h4 class="fw-bold mb-3" style="color:var(--primary);"><i class="bi bi-chat-left-text"></i> Send us a Message</h4>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {{ form.non_field_errors }}
+
+                    <!-- Name -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" style="color:#334155;">{{ form.name.label }}</label>
+                        <div class="input-group">
+                            <span class="input-group-text" style="background:#4f46e5;color:#ffffff;border:1px solid #4f46e5;"><i class="bi bi-person"></i></span>
+                            {{ form.name|add_class:"form-control bg-white text-dark" }}
+                        </div>
+                        {{ form.name.errors }}
+                    </div>
+
+                    <!-- Email -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" style="color:#334155;">{{ form.email.label }}</label>
+                        <div class="input-group">
+                            <span class="input-group-text" style="background:#4f46e5;color:#ffffff;border:1px solid #4f46e5;"><i class="bi bi-envelope"></i></span>
+                            {{ form.email|add_class:"form-control bg-white text-dark" }}
+                        </div>
+                        {{ form.email.errors }}
+                    </div>
+
+                    <!-- Message -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" style="color:#334155;">{{ form.message.label }}</label>
+                        <div class="input-group">
+                            <span class="input-group-text" style="background:#4f46e5;color:#ffffff;border:1px solid #4f46e5;"><i class="bi bi-chat-dots"></i></span>
+                            {{ form.message|add_class:"form-control bg-white text-dark" }}
+                        </div>
+                        {{ form.message.errors }}
+                    </div>
+
+                    <!-- Submit -->
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-send-fill"></i> Send Message
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Contact Info & Social -->
+        <div class="col-lg-6 text-center" style="color:#334155;">
+            <div class="mb-4">
+                <div class="p-3 rounded-circle d-inline-block shadow-sm" style="background:#eef2ff;">
+                    <i class="bi bi-geo-alt fs-2" style="color:#4f46e5;"></i>
+                </div>
+                <p class="mt-2">Bethlehem, Palestine</p>
+            </div>
+            <div class="mb-4">
+                <div class="p-3 rounded-circle d-inline-block shadow-sm" style="background:#eef2ff;">
+                    <i class="bi bi-envelope fs-2" style="color:#4f46e5;"></i>
+                </div>
+                <p class="mt-2">support@palqum.com</p>
+            </div>
+            <div class="mb-4">
+                <div class="p-3 rounded-circle d-inline-block shadow-sm" style="background:#eef2ff;">
+                    <i class="bi bi-telephone fs-2" style="color:#4f46e5;"></i>
+                </div>
+                <p class="mt-2">+972 59 729 8205</p>
+            </div>
+
+            <!-- Social Media -->
+            <div class="mt-4">
+                <a href="#" class="btn rounded-circle mx-1" style="border:1px solid #4f46e5;color:#4f46e5;"><i class="bi bi-linkedin"></i></a>
+                <a href="#" class="btn rounded-circle mx-1" style="border:1px solid #4f46e5;color:#4f46e5;"><i class="bi bi-github"></i></a>
+                <a href="#" class="btn rounded-circle mx-1" style="border:1px solid #4f46e5;color:#4f46e5;"><i class="bi bi-twitter-x"></i></a>
+            </div>
+        </div>
+    </div>
+
+    <!-- CTA Banner -->
+    <div class="mt-5 p-4 text-white text-center rounded-3 shadow-sm" style="background:linear-gradient(135deg,#4f46e5,#6366f1);">
+        <h4 class="fw-bold mb-2">Want to see PalQum in action?</h4>
+        <p class="mb-3">Book a free demo session with our team and explore how PalQum WMS can transform your workflow.</p>
+        <a href="#" class="btn btn-light fw-bold"><i class="bi bi-calendar-check"></i> Book a Demo</a>
+    </div>
+</div>
+{% endblock %}
+

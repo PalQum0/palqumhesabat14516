@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-customer-form"> {# scope all styles/fixes to this page #}
+    <div class="container py-5 d-flex justify-content-center">
+        <div class="card shadow-sm border-0 w-100 no-motion" style="max-width: 600px;">
+            <div class="card-body">
+                <!-- Title -->
+                <h2 class="fw-bold mb-4 text-center" style="color:var(--primary);">
+                    {% if form.instance.pk %}
+                    <i class="bi bi-pencil-square" style="color:var(--primary);"></i> Edit Customer
+                    {% else %}
+                    <i class="bi bi-person-plus" style="color:var(--primary);"></i> Add Customer
+                    {% endif %}
+                </h2>
+
+                <!-- Form -->
+                <form method="post" novalidate id="customerForm" data-customer-id="{{ form.instance.pk|default:'' }}">
+                    {% csrf_token %}
+                    {% for field in form %}
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.name == "email" %}
+                        <div id="emailFeedback" class="small mt-1" aria-live="polite"></div>
+                        {% endif %}
+                        {% if field.errors %}
+                        <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+
+                    <div class="d-grid mt-3">
+                        <button type="submit" class="btn text-white" style="background:var(--primary);">
+                            <i class="bi bi-save"></i> Save
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Back -->
+                <div class="text-center mt-4">
+                    <a href="{% url 'customers:customer_list' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left-circle"></i> Back to Customers
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Email Validation Script -->
+    <script>
+        (function () {
+            const formEl = document.getElementById('customerForm');
+            const customerId = formEl?.dataset.customerId || '';
+            const emailInput = document.getElementById('id_email');
+            const emailFeedback = document.getElementById('emailFeedback');
+
+            // ensure basic bootstrap classes for clean look if widgets missed them
+            document.querySelectorAll('#customerForm input, #customerForm select, #customerForm textarea').forEach(el => {
+                if (el.tagName === 'SELECT') {
+                    el.classList.add('form-select');
+                } else {
+                    el.classList.add('form-control');
+                }
+            });
+
+            // helpful attributes
+            if (emailInput) {
+                emailInput.setAttribute('autocomplete', 'off');
+                emailInput.setAttribute('inputmode', 'email');
+            }
+
+            // debounce helper
+            let t;
+            const debounce = (fn, wait = 350) => (...args) => {
+                clearTimeout(t);
+                t = setTimeout(() => fn.apply(null, args), wait);
+            };
+
+            const clearValidation = () => {
+                if (!emailInput || !emailFeedback) return;
+                emailFeedback.textContent = '';
+                emailFeedback.classList.remove('text-success', 'text-danger');
+                emailInput.classList.remove('is-valid', 'is-invalid');
+            };
+
+            const setValid = (msg) => {
+                emailFeedback.textContent = msg;
+                emailFeedback.classList.add('text-success');
+                emailFeedback.classList.remove('text-danger');
+                emailInput.classList.add('is-valid');
+                emailInput.classList.remove('is-invalid');
+            };
+
+            const setInvalid = (msg) => {
+                emailFeedback.textContent = msg;
+                emailFeedback.classList.add('text-danger');
+                emailFeedback.classList.remove('text-success');
+                emailInput.classList.add('is-invalid');
+                emailInput.classList.remove('is-valid');
+            };
+
+            const validateEmail = debounce((val) => {
+                if (!emailInput || !emailFeedback) return;
+
+                // quick pre-check
+                if (val.length < 4 || !val.includes('@')) {
+                    clearValidation();
+                    return;
+                }
+
+                const params = new URLSearchParams({ email: val });
+                if (customerId) params.set('exclude', customerId);
+
+                fetch(`/customers/validate-email/?${params.toString()}`)
+                    .then(r => r.ok ? r.json() : Promise.reject())
+                    .then(data => {
+                        if (data.exists) {
+                            setInvalid('Email already exists.');
+                        } else {
+                            setValid('Email available.');
+                        }
+                    })
+                    .catch(() => {
+                        // on network/API error, don't block typing with red
+                        clearValidation();
+                    });
+            }, 400);
+
+            if (emailInput) {
+                emailInput.addEventListener('input', () => validateEmail(emailInput.value.trim()));
+                emailInput.addEventListener('blur', () => validateEmail(emailInput.value.trim()));
+            }
+        })();
+    </script>
+
+    <!-- Page-scoped UX styles (light theme inputs, no hover/motion) -->
+    <style>
+        /* kill card hover/motion on this page only */
+        .page-customer-form .no-motion,
+        .page-customer-form .no-motion * {
+            transition: none !important;
+        }
+
+        .page-customer-form .no-motion.card:hover {
+            transform: none !important;
+            box-shadow: 0 .125rem .25rem rgba(0, 0, 0, 0.075) !important;
+        }
+
+        /* light inputs & selects */
+        .page-customer-form .form-control,
+        .page-customer-form .form-select,
+        .page-customer-form textarea {
+            background-color: #fff !important;
+            color: #1e293b !important;
+            border: 1px solid #cbd5e1 !important;
+        }
+
+        .page-customer-form .form-control::placeholder {
+            color: #64748b !important;
+            opacity: 0.8;
+        }
+
+        /* keep border width constant on focus to avoid jump */
+        .page-customer-form .form-control:focus,
+        .page-customer-form .form-select:focus,
+        .page-customer-form textarea:focus {
+            border-color: #4f46e5 !important;
+            box-shadow: 0 0 6px rgba(79, 70, 229, 0.35) !important;
+            outline: none !important;
+        }
+
+        /* ensure select option text is visible */
+        .page-customer-form .form-select option {
+            background-color: #fff;
+            color: #1e293b;
+        }
+
+        /* bootstrap validation colors for light bg */
+        .page-customer-form .is-valid {
+            border-color: #16a34a !important;
+            box-shadow: 0 0 4px rgba(22, 163, 74, 0.3) !important;
+        }
+
+        .page-customer-form .is-invalid {
+            border-color: #dc2626 !important;
+            box-shadow: 0 0 4px rgba(220, 38, 38, 0.3) !important;
+        }
+    </style>
+</div>
+{% endblock %}
